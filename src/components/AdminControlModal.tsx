@@ -142,6 +142,8 @@ import {
   fetchOnlineUsersFromServer,
   getRealtimeSyncStatus,
   RealtimeSyncStatus,
+  AdminPingSummary,
+  triggerAdminPingSync,
 } from '../utils/socketClient';
 
 interface AdminControlModalProps {
@@ -263,6 +265,9 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   const [adminReconnectLoading, setAdminReconnectLoading] = useState(false);
   const [adminReconnectError, setAdminReconnectError] = useState<string | null>(null);
   const [isSyncingNow, setIsSyncingNow] = useState(false);
+  const [isPingingAll, setIsPingingAll] = useState(false);
+  const [pingSummary, setPingSummary] = useState<AdminPingSummary | null>(null);
+  const [pingError, setPingError] = useState<string | null>(null);
 
   // Load Data
   const refreshData = () => {
@@ -743,9 +748,35 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
           }
         }
       };
+      const handlePingProgress = (e: Event) => {
+        const customEvent = e as CustomEvent<{
+          pingId: string;
+          pingedDevices: number;
+          connectedSockets: number;
+          recoveredAccounts: number;
+          mergedOrders: number;
+        }>;
+        const d = customEvent.detail;
+        if (!d || !d.pingId) return;
+        setPingSummary((prev) =>
+          prev && prev.pingId === d.pingId
+            ? {
+                ...prev,
+                pingedDevices: d.pingedDevices,
+                connectedSockets: d.connectedSockets,
+                recoveredAccounts: d.recoveredAccounts,
+                mergedOrders: d.mergedOrders,
+              }
+            : prev
+        );
+        if (d.recoveredAccounts > 0 || d.mergedOrders > 0) {
+          refreshData();
+        }
+      };
       window.addEventListener('gameland_users_updated', handleUserUpdate);
       window.addEventListener('gameland_online_users_list_update', handleOnlineUsersUpdate);
       window.addEventListener('gameland_realtime_status_update', handleRealtimeStatusUpdate);
+      window.addEventListener('gameland_admin_ping_progress', handlePingProgress);
 
       // Fallback poll every 8 seconds when live token is active (Socket.IO already pushes live registrations)
       const pollInterval = setInterval(() => {
@@ -760,6 +791,7 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
         window.removeEventListener('gameland_users_updated', handleUserUpdate);
         window.removeEventListener('gameland_online_users_list_update', handleOnlineUsersUpdate);
         window.removeEventListener('gameland_realtime_status_update', handleRealtimeStatusUpdate);
+        window.removeEventListener('gameland_admin_ping_progress', handlePingProgress);
         clearInterval(pollInterval);
       };
     }
@@ -782,6 +814,34 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
     if (online) setOnlineUsersList(online);
     refreshData();
     setIsSyncingNow(false);
+  };
+
+  const handlePingAllDevices = async () => {
+    if (isPingingAll || !realtimeStatus.hasToken) return;
+    setIsPingingAll(true);
+    setPingError(null);
+
+    const res = await triggerAdminPingSync();
+    if (!res.success || !res.summary) {
+      setPingError(res.error || 'Failed to ping server and connected devices.');
+      setIsPingingAll(false);
+      return;
+    }
+
+    const initialSummary = res.summary;
+    setPingSummary(initialSummary);
+    refreshData();
+
+    // Collect live socket acks & local recovery uploads from connected tabs for 2.2s
+    setTimeout(async () => {
+      await syncUsersWithServer();
+      const online = await fetchOnlineUsersFromServer();
+      if (online) setOnlineUsersList(online);
+      refreshData();
+      setPingSummary((prev) => (prev ? { ...prev, inProgress: false } : null));
+      setIsPingingAll(false);
+      addAuditLog('system', `Admin triggered Ping & Sync All (${initialSummary.latencyMs}ms server ping)`);
+    }, 2200);
   };
 
   const handleAdminReconnect = async (e: React.FormEvent) => {
@@ -1268,17 +1328,58 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={handleManualSyncNow}
-                disabled={isSyncingNow || !realtimeStatus.hasToken}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center gap-1.5 transition-all self-start sm:self-auto"
-                id="admin-live-sync-now-btn"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />
-                <span>{isSyncingNow ? 'Syncing...' : 'Sync Now'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                <button
+                  type="button"
+                  onClick={handleManualSyncNow}
+                  disabled={isSyncingNow || !realtimeStatus.hasToken}
+                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0"
+                  id="admin-live-sync-now-btn"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />
+                  <span>{isSyncingNow ? 'Syncing...' : 'Sync Now'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handlePingAllDevices}
+                  disabled={isPingingAll || !realtimeStatus.hasToken}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 text-xs font-black flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 shadow-sm"
+                  id="admin-ping-sync-all-btn"
+                  title="Ping the backend and request all open player browsers to upload local accounts and pending orders"
+                >
+                  <Radio className={`w-3.5 h-3.5 ${isPingingAll ? 'animate-spin' : ''}`} />
+                  <span>{isPingingAll ? 'Pinging Devices...' : 'Ping & Sync All'}</span>
+                </button>
+              </div>
             </div>
+
+            {pingSummary && (
+              <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300 tabular-nums">
+                  <span className="font-bold text-emerald-300">
+                    {pingSummary.inProgress ? 'Collecting live responses...' : 'Ping complete'}
+                  </span>
+                  <span aria-hidden="true" className="text-slate-600">·</span>
+                  <span>
+                    <strong className="text-white font-mono">{pingSummary.pingedDevices}</strong> pinged devices
+                  </span>
+                  <span aria-hidden="true" className="text-slate-600">·</span>
+                  <span>
+                    <strong className="text-emerald-300 font-mono">{pingSummary.recoveredAccounts}</strong> recovered accounts
+                  </span>
+                  <span aria-hidden="true" className="text-slate-600">·</span>
+                  <span>
+                    <strong className="text-amber-300 font-mono">{pingSummary.mergedOrders}</strong> merged orders
+                  </span>
+                  <span aria-hidden="true" className="text-slate-600">·</span>
+                  <span className="text-slate-400 font-mono">{pingSummary.latencyMs}ms</span>
+                </div>
+                <div className="text-[11px] text-slate-400 tabular-nums">
+                  {usersList.length} total accounts · {pendingVipOrders.length} pending VIP orders
+                </div>
+              </div>
+            )}
 
             {!realtimeStatus.hasToken && (
               <div className="pt-2 border-t border-amber-500/20 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
@@ -1314,10 +1415,15 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
               </div>
             )}
 
-            {(realtimeStatus.lastSyncError || realtimeStatus.socketError) && (
+            {(realtimeStatus.lastSyncError || realtimeStatus.socketError || pingError) && (
               <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-500/30 text-xs text-red-200 flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
+                  {pingError && (
+                    <div>
+                      <strong className="text-red-300">Ping Error:</strong> {pingError}
+                    </div>
+                  )}
                   {realtimeStatus.lastSyncError && (
                     <div>
                       <strong className="text-red-300">Sync Error:</strong> {realtimeStatus.lastSyncError}

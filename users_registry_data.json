@@ -151,15 +151,15 @@
     "isBanned": false
   },
   "pebblesthepenguinishaany83": {
-    "points": 80,
     "username": "Pebblesthepenguinishaany83",
     "name": "Pebbles (Ishaan)",
     "email": "ishaany83@gmail.com",
     "createdAt": "2026-11-14T00:51:44.613Z",
-    "lastLogin": "2026-11-28T19:37:30.758Z",
+    "lastLogin": "2026-11-28T20:59:54.676Z",
     "isAdmin": true,
     "isVip": true,
     "vipLevel": "Diamond",
+    "points": 80,
     "adminClaimed": true,
     "passwordHash": "scrypt:61881ff202c697bb3e4fb6d869023e4c:b938ec8910ad5a60060ba106a21c13ce1fe51a60a080895164766ce8f77929f41343af34ac408c440ffa9c17f5f9ea6f636556e3adaf5416d4859aeaffd1721e",
     "loginStreak": 1,

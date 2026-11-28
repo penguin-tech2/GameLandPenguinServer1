@@ -428,6 +428,26 @@ function broadcastOnlineUsersToAdmins() {
   io.to('admins').emit('users:online_updated', getOnlineUsersList());
 }
 
+interface AdminPingSession {
+  pingId: string;
+  requestedAt: string;
+  ackedSocketIds: Set<string>;
+  recoveredAccounts: number;
+  mergedOrders: number;
+}
+const activePingSessions = new Map<string, AdminPingSession>();
+
+function emitPingProgressToAdmins(session: AdminPingSession) {
+  io.to('admins').emit('admin:ping_progress', {
+    pingId: session.pingId,
+    requestedAt: session.requestedAt,
+    pingedDevices: session.ackedSocketIds.size,
+    connectedSockets: io.sockets.sockets.size,
+    recoveredAccounts: session.recoveredAccounts,
+    mergedOrders: session.mergedOrders,
+  });
+}
+
 // --- Socket.IO Authenticated Connection Handling ---
 io.on('connection', (socket) => {
   onlineUsersCount++;
@@ -502,6 +522,15 @@ io.on('connection', (socket) => {
       currentGame: rawGame || null,
     });
     broadcastOnlineUsersToAdmins();
+  });
+
+  socket.on('client:ping_ack', (data: { pingId?: string; recoveredAccounts?: number; mergedOrders?: number }) => {
+    const pingId = typeof data?.pingId === 'string' ? data.pingId.trim() : '';
+    if (!pingId) return;
+    const session = activePingSessions.get(pingId);
+    if (!session) return;
+    session.ackedSocketIds.add(socket.id);
+    emitPingProgressToAdmins(session);
   });
 
   socket.on('disconnect', () => {
@@ -1264,7 +1293,326 @@ app.post('/api/users/promote-all-vip', requireAdmin, (req, res) => {
   savePersistedUsers();
   io.to('admins').emit('users:synced_all', sanitizeAllUsers(serverUsersStore));
 
-  return res.json({ success: true, count, vipLevel });
+  res.json({ success: true, count, vipLevel });
+});
+
+// --- Admin Ping & Live Device Sync ---
+app.post('/api/admin/ping', requireAdmin, (_req, res) => {
+  const pingId = crypto.randomBytes(12).toString('hex');
+  const requestedAt = new Date().toISOString();
+
+  const session: AdminPingSession = {
+    pingId,
+    requestedAt,
+    ackedSocketIds: new Set<string>(),
+    recoveredAccounts: 0,
+    mergedOrders: 0,
+  };
+  activePingSessions.set(pingId, session);
+  setTimeout(() => {
+    activePingSessions.delete(pingId);
+  }, 60 * 1000);
+
+  io.emit('admin:ping_sync', { pingId, requestedAt });
+
+  const sanitizedUsers = sanitizeAllUsers(serverUsersStore);
+  const pendingVipOrdersCount = Object.values(sanitizedUsers).filter((u: any) => !!u?.pendingVipPass).length;
+
+  return res.json({
+    success: true,
+    pingId,
+    requestedAt,
+    connectedSockets: io.sockets.sockets.size,
+    totalUsers: Object.keys(sanitizedUsers).length,
+    pendingVipOrdersCount,
+    users: sanitizedUsers,
+    onlineUsers: getOnlineUsersList(),
+  });
+});
+
+// --- Player Store & VIP Order Persistence ---
+app.post('/api/users/orders', requireAuth, (req: AuthenticatedRequest, res) => {
+  const lowerKey = req.authUser!.username;
+  const record = serverUsersStore[lowerKey];
+  if (!record) {
+    return res.status(404).json({ success: false, error: 'Account not found.' });
+  }
+
+  const {
+    purchasedItemId,
+    pendingVipPass,
+    activeProfileFrame,
+    unlockedTitles,
+    mysteryGifts,
+    snacksInventory,
+  } = req.body || {};
+
+  if (typeof purchasedItemId === 'string' && purchasedItemId.trim()) {
+    const cleanId = purchasedItemId.trim().slice(0, 80);
+    const existingPurchased = Array.isArray(record.purchasedItemIds) ? record.purchasedItemIds : [];
+    if (!existingPurchased.includes(cleanId) && existingPurchased.length < 200) {
+      existingPurchased.push(cleanId);
+    }
+    record.purchasedItemIds = existingPurchased;
+  }
+
+  if (pendingVipPass && typeof pendingVipPass === 'object') {
+    const allowedTiers = ['Gold', 'Platinum', 'Diamond'];
+    const tier = typeof pendingVipPass.vipTier === 'string' ? pendingVipPass.vipTier.trim() : '';
+    const price = Number(pendingVipPass.price);
+    const passId = typeof pendingVipPass.id === 'string' ? pendingVipPass.id.trim().slice(0, 80) : `store-vip-${tier.toLowerCase()}`;
+    const passName = typeof pendingVipPass.name === 'string' ? pendingVipPass.name.trim().slice(0, 80) : `VIP ${tier} Pass`;
+
+    if (allowedTiers.includes(tier) && Number.isFinite(price) && price >= 0 && price <= 10000) {
+      if (req.authUser!.isAdmin) {
+        record.isVip = true;
+        record.vipLevel = tier;
+        record.vipGrantedAt = record.vipGrantedAt || new Date().toISOString();
+        delete record.pendingVipPass;
+      } else if (!record.pendingVipPass) {
+        record.pendingVipPass = {
+          id: passId,
+          name: passName,
+          vipTier: tier,
+          price,
+          requestedAt:
+            typeof pendingVipPass.requestedAt === 'string' && pendingVipPass.requestedAt.length <= 40
+              ? pendingVipPass.requestedAt
+              : new Date().toISOString(),
+          status: 'processing',
+        };
+      }
+    }
+  }
+
+  if (typeof activeProfileFrame === 'string' && activeProfileFrame.length <= 120) {
+    record.activeProfileFrame = activeProfileFrame;
+  }
+  if (Array.isArray(unlockedTitles)) {
+    record.unlockedTitles = unlockedTitles
+      .filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+      .map((t) => t.trim().slice(0, 80))
+      .slice(0, 100);
+  }
+  if (Array.isArray(mysteryGifts)) {
+    record.mysteryGifts = mysteryGifts.slice(0, 100);
+  }
+  if (snacksInventory && typeof snacksInventory === 'object' && !Array.isArray(snacksInventory)) {
+    const cleanInv: Record<string, number> = {};
+    Object.entries(snacksInventory).slice(0, 30).forEach(([k, v]) => {
+      const n = Number(v);
+      if (typeof k === 'string' && k.length <= 60 && Number.isFinite(n) && n >= 0 && n <= 999) {
+        cleanInv[k] = Math.floor(n);
+      }
+    });
+    record.snacksInventory = cleanInv;
+  }
+
+  savePersistedUsers();
+  io.to('admins').emit('users:synced_all', sanitizeAllUsers(serverUsersStore));
+
+  return res.json({
+    success: true,
+    user: sanitizeUserRecord(record),
+  });
+});
+
+// --- Admin Resolve Pending VIP Order ---
+app.post('/api/users/:username/vip-order/resolve', requireAdmin, (req, res) => {
+  const target = (req.params.username || '').toLowerCase();
+  const record = serverUsersStore[target];
+  if (!record || !record.pendingVipPass) {
+    return res.status(404).json({ success: false, error: 'Pending VIP order not found for this user.' });
+  }
+
+  const action = req.body?.action;
+  const pending = record.pendingVipPass;
+
+  if (action === 'approve') {
+    record.isVip = true;
+    record.vipLevel = pending.vipTier || 'Gold';
+    record.vipGrantedAt = new Date().toISOString();
+    delete record.pendingVipPass;
+
+    savePersistedUsers();
+    io.to(`user:${target}`).to('admins').emit('user:vip_updated', {
+      username: target,
+      isVip: true,
+      vipLevel: record.vipLevel,
+      vipGrantedAt: record.vipGrantedAt,
+    });
+    io.to('admins').emit('users:synced_all', sanitizeAllUsers(serverUsersStore));
+    return res.json({ success: true, action: 'approve', user: sanitizeUserRecord(record) });
+  }
+
+  if (action === 'reject') {
+    const refund = Number.isFinite(Number(pending.price)) ? Math.max(0, Number(pending.price)) : 0;
+    const currentPts = typeof record.points === 'number' ? record.points : 10;
+    record.points = currentPts + refund;
+    if (Array.isArray(record.purchasedItemIds) && pending.id) {
+      record.purchasedItemIds = record.purchasedItemIds.filter((id: string) => id !== pending.id);
+    }
+    delete record.pendingVipPass;
+
+    savePersistedUsers();
+    io.to(`user:${target}`).to('admins').emit('user:coins_updated', {
+      username: target,
+      points: record.points,
+      operation: 'add',
+      amount: refund,
+      reason: 'vip_order_refund',
+    });
+    io.to('admins').emit('users:synced_all', sanitizeAllUsers(serverUsersStore));
+    return res.json({ success: true, action: 'reject', user: sanitizeUserRecord(record) });
+  }
+
+  return res.status(400).json({ success: false, error: 'Invalid resolution action.' });
+});
+
+// --- Automatic Local-Only Account & Missing Order Recovery ---
+app.post('/api/users/recover-local', (req, res) => {
+  const accounts = Array.isArray(req.body?.accounts) ? req.body.accounts.slice(0, 50) : [];
+  const pingId = typeof req.body?.pingId === 'string' ? req.body.pingId.trim() : '';
+
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const authPayload = token ? verifyAuthToken(token) : null;
+  const authenticatedUsername = authPayload?.sub || null;
+
+  let recoveredAccounts = 0;
+  let mergedOrders = 0;
+  const recoveredUsernames: string[] = [];
+  const mergedOrderUsernames: string[] = [];
+  const now = new Date().toISOString();
+
+  const allowedTiers = ['Gold', 'Platinum', 'Diamond'];
+  const sanitizePendingVip = (incoming: any) => {
+    if (!incoming || typeof incoming !== 'object') return null;
+    const tier = typeof incoming.vipTier === 'string' ? incoming.vipTier.trim() : '';
+    const price = Number(incoming.price);
+    if (!allowedTiers.includes(tier) || !Number.isFinite(price) || price < 0 || price > 10000) {
+      return null;
+    }
+    return {
+      id: typeof incoming.id === 'string' ? incoming.id.trim().slice(0, 80) : `store-vip-${tier.toLowerCase()}`,
+      name: typeof incoming.name === 'string' ? incoming.name.trim().slice(0, 80) : `VIP ${tier} Pass`,
+      vipTier: tier,
+      price,
+      requestedAt:
+        typeof incoming.requestedAt === 'string' && incoming.requestedAt.length <= 40
+          ? incoming.requestedAt
+          : now,
+      status: 'processing',
+    };
+  };
+
+  for (const item of accounts) {
+    if (!item || typeof item !== 'object') continue;
+    const rawUsername = typeof item.username === 'string' ? item.username.trim() : '';
+    if (!/^[a-zA-Z0-9_]{3,32}$/.test(rawUsername)) continue;
+
+    const lowerKey = rawUsername.toLowerCase();
+    if (lowerKey === PRIMARY_ADMIN_USERNAME) continue;
+
+    const rawPh = typeof item.passwordHash === 'string' ? item.passwordHash.trim() : '';
+    const hasLocalEncryptedHash = isPasswordEncrypted(rawPh);
+    const isAuthenticatedOwner = authenticatedUsername === lowerKey;
+
+    const existing = serverUsersStore[lowerKey];
+
+    if (!existing) {
+      // Only create missing local accounts that have a valid locally hashed password (proves created on this device)
+      if (!hasLocalEncryptedHash) continue;
+
+      const rawName = typeof item.name === 'string' && item.name.trim() ? item.name.trim().slice(0, 80) : undefined;
+      const rawEmail = typeof item.email === 'string' && item.email.trim() ? item.email.trim().slice(0, 120) : undefined;
+      const validEmail = rawEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : undefined;
+      const rawPts = Number(item.points);
+      const boundedPoints = Number.isFinite(rawPts) ? Math.min(500, Math.max(0, Math.floor(rawPts))) : 10;
+      const cleanPurchased = Array.isArray(item.purchasedItemIds)
+        ? item.purchasedItemIds
+            .filter((id: unknown): id is string => typeof id === 'string' && id.trim().length > 0)
+            .map((id: string) => id.trim().slice(0, 80))
+            .slice(0, 100)
+        : [];
+      const cleanPendingVip = sanitizePendingVip(item.pendingVipPass);
+
+      serverUsersStore[lowerKey] = {
+        username: rawUsername,
+        name: rawName,
+        email: validEmail,
+        passwordHash: rawPh,
+        createdAt: typeof item.createdAt === 'string' && item.createdAt.length <= 40 ? item.createdAt : now,
+        lastLogin: typeof item.lastLogin === 'string' && item.lastLogin.length <= 40 ? item.lastLogin : now,
+        points: boundedPoints,
+        isAdmin: false,
+        isVip: false,
+        avatar: typeof item.avatar === 'string' ? item.avatar.slice(0, 60) : undefined,
+        loginStreak: 1,
+        lastStreakDate: now.split('T')[0],
+        purchasedItemIds: cleanPurchased.length > 0 ? cleanPurchased : undefined,
+        pendingVipPass: cleanPendingVip || undefined,
+      };
+      recoveredAccounts++;
+      recoveredUsernames.push(rawUsername);
+      if (cleanPendingVip) {
+        mergedOrders++;
+        mergedOrderUsernames.push(rawUsername);
+      }
+      continue;
+    }
+
+    // Existing server account: keep server account intact and only merge missing orders when device proves ownership
+    if (!hasLocalEncryptedHash && !isAuthenticatedOwner) continue;
+
+    let orderMergedForUser = false;
+    const cleanPendingVip = sanitizePendingVip(item.pendingVipPass);
+    if (cleanPendingVip && !existing.pendingVipPass && !existing.isVip) {
+      existing.pendingVipPass = cleanPendingVip;
+      orderMergedForUser = true;
+    }
+
+    if (Array.isArray(item.purchasedItemIds) && item.purchasedItemIds.length > 0) {
+      const existingPurchased = Array.isArray(existing.purchasedItemIds) ? existing.purchasedItemIds : [];
+      for (const id of item.purchasedItemIds) {
+        if (typeof id === 'string' && id.trim() && existingPurchased.length < 200) {
+          const cleanId = id.trim().slice(0, 80);
+          if (!existingPurchased.includes(cleanId)) {
+            existingPurchased.push(cleanId);
+            orderMergedForUser = true;
+          }
+        }
+      }
+      if (existingPurchased.length > 0) {
+        existing.purchasedItemIds = existingPurchased;
+      }
+    }
+
+    if (orderMergedForUser) {
+      mergedOrders++;
+      mergedOrderUsernames.push(rawUsername);
+    }
+  }
+
+  if (recoveredAccounts > 0 || mergedOrders > 0) {
+    savePersistedUsers();
+    io.to('admins').emit('users:synced_all', sanitizeAllUsers(serverUsersStore));
+  }
+
+  if (pingId && activePingSessions.has(pingId)) {
+    const pingSession = activePingSessions.get(pingId)!;
+    pingSession.recoveredAccounts += recoveredAccounts;
+    pingSession.mergedOrders += mergedOrders;
+    emitPingProgressToAdmins(pingSession);
+  }
+
+  return res.json({
+    success: true,
+    recoveredAccounts,
+    mergedOrders,
+    recoveredUsernames,
+    mergedOrderUsernames,
+  });
 });
 
 // --- Frontend Dev / Static Serving ---

@@ -16,6 +16,9 @@ import {
   banUserOnServer,
   unbanUserOnServer,
   fetchServerUsersSync,
+  submitOrderToServer,
+  resolveVipOrderOnServer,
+  recoverLocalAccountsToServer,
 } from './socketClient';
 import {
   encryptPassword,
@@ -674,6 +677,53 @@ export async function loginAccountAsync(
       setCurrentSessionUser(signedInUser);
       saveToMyAccounts(signedInUser);
       return { success: true, user: signedInUser };
+    }
+
+    // Seamless fallback recovery for locally registered accounts not yet uploaded to server
+    if (res.status === 401) {
+      const key = username.toLowerCase();
+      const localRec = getStoredUsers()[key];
+      if (localRec && localRec.passwordHash && verifyPassword(password, localRec.passwordHash)) {
+        const recResult = await recoverLocalAccountsToServer();
+        if (recResult.recoveredAccounts > 0) {
+          const retryRes = await fetch(`${backend}/api/users/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+          });
+          const retryText = await retryRes.text();
+          let retryData: any = null;
+          try {
+            retryData = retryText ? JSON.parse(retryText) : null;
+          } catch {
+            retryData = null;
+          }
+          if (retryRes.ok && retryData?.success && retryData?.user && retryData?.token) {
+            setAuthToken(retryData.token);
+            const users = getStoredUsers();
+            users[key] = {
+              ...(users[key] || {}),
+              ...retryData.user,
+              passwordHash: '',
+            };
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: users }));
+            const signedInUser: UserAccount = {
+              ...retryData.user,
+              loginStreak: retryData.user.loginStreak || 1,
+              hasPenguinBadge: retryData.user.hasPenguinBadge || (retryData.user.loginStreak ? retryData.user.loginStreak >= 2 : false),
+              mysteryGifts: retryData.user.mysteryGifts || [],
+              snacksInventory: retryData.user.snacksInventory || {},
+              penguinHappiness: retryData.user.penguinHappiness ?? 85,
+              penguinFeedCount: retryData.user.penguinFeedCount ?? 0,
+              points: retryData.user.points ?? 10,
+            };
+            setCurrentSessionUser(signedInUser);
+            saveToMyAccounts(signedInUser);
+            return { success: true, user: signedInUser };
+          }
+        }
+      }
     }
 
     return {
@@ -1676,6 +1726,13 @@ export function upgradeVipLevelWithPoints(
   record.pendingVipPass = pending;
 
   saveUsers(users);
+  if (getAuthToken()) {
+    cloudRunUpdateCoins(key, upgradeCost, 'deduct', `vip_upgrade_${targetTier.toLowerCase()}`);
+    void submitOrderToServer({
+      purchasedItemId: storeItemId,
+      pendingVipPass: pending,
+    });
+  }
 
   const updatedUser: UserAccount = {
     ...user,
@@ -1819,6 +1876,16 @@ export function purchaseStoreItem(
     }
 
     saveUsers(users);
+    if (getAuthToken()) {
+      void submitOrderToServer({
+        purchasedItemId: item.id,
+        pendingVipPass: record.pendingVipPass,
+        activeProfileFrame: record.activeProfileFrame,
+        unlockedTitles: record.unlockedTitles,
+        mysteryGifts: record.mysteryGifts,
+        snacksInventory: record.snacksInventory,
+      });
+    }
 
     const updatedSessionUser: UserAccount = {
       ...user,
@@ -2381,7 +2448,8 @@ export function adminApproveVipOrderByUsername(targetUsername: string): boolean 
 
   saveUsers(users);
 
-  // Sync approved VIP tier to Google Cloud Run backend
+  // Resolve pending VIP order on backend
+  void resolveVipOrderOnServer(key, 'approve');
   cloudRunUpdateVip(key, true, pending.vipTier);
 
   const session = getCurrentSessionUser();
@@ -2428,8 +2496,8 @@ export function adminRejectVipOrderByUsername(targetUsername: string): boolean {
 
   saveUsers(users);
 
-  // Refund coins on Google Cloud Run backend
-  cloudRunUpdateCoins(key, pending.price, 'add', 'vip_order_refund');
+  // Resolve & refund on backend
+  void resolveVipOrderOnServer(key, 'reject');
 
   const session = getCurrentSessionUser();
   if (session && session.username.toLowerCase() === key) {

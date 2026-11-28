@@ -22,6 +22,19 @@ export interface RealtimeSyncStatus {
   socketError: string | null;
 }
 
+export interface AdminPingSummary {
+  pingId: string;
+  requestedAt: string;
+  latencyMs: number;
+  pingedDevices: number;
+  connectedSockets: number;
+  recoveredAccounts: number;
+  mergedOrders: number;
+  pendingVipOrdersCount: number;
+  totalUsers: number;
+  inProgress: boolean;
+}
+
 let socket: Socket | null = null;
 let currentOnlineCount = 1;
 let currentOnlineUsersList: OnlineUserInfo[] = [];
@@ -346,6 +359,25 @@ if (typeof window !== 'undefined') {
         }
       } catch (err) {
         console.error('Error handling user:banned socket event', err);
+      }
+    });
+
+    // Global Ping broadcast from Admin Panel — check in and upload any locally saved accounts/orders
+    socket.on('admin:ping_sync', (data: { pingId?: string }) => {
+      void recoverLocalAccountsToServer(data?.pingId);
+    });
+
+    // Live Ping progress updates for Admin Panel
+    socket.on('admin:ping_progress', (data: {
+      pingId: string;
+      requestedAt: string;
+      pingedDevices: number;
+      connectedSockets: number;
+      recoveredAccounts: number;
+      mergedOrders: number;
+    }) => {
+      if (data && data.pingId) {
+        window.dispatchEvent(new CustomEvent('gameland_admin_ping_progress', { detail: data }));
       }
     });
   } catch (err) {
@@ -687,5 +719,226 @@ export async function unbanUserOnServer(
     return parsed.data;
   } catch (err: any) {
     return { success: false, error: err?.message || 'Unable to reach server.' };
+  }
+}
+
+let recoveryInFlight: Promise<{ success: boolean; recoveredAccounts: number; mergedOrders: number }> | null = null;
+
+export async function recoverLocalAccountsToServer(
+  pingId?: string
+): Promise<{ success: boolean; recoveredAccounts: number; mergedOrders: number }> {
+  if (typeof window === 'undefined') {
+    return { success: false, recoveredAccounts: 0, mergedOrders: 0 };
+  }
+  if (recoveryInFlight && !pingId) {
+    return recoveryInFlight;
+  }
+
+  const run = async (): Promise<{ success: boolean; recoveredAccounts: number; mergedOrders: number }> => {
+    try {
+      const rawUsers = localStorage.getItem(USERS_STORAGE_KEY);
+      const parsedUsers = rawUsers ? JSON.parse(rawUsers) : {};
+      const sessionRaw = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+      const activeSession = sessionRaw ? JSON.parse(sessionRaw) : null;
+      const activeKey = typeof activeSession?.username === 'string' ? activeSession.username.toLowerCase() : '';
+
+      const candidates: Record<string, any>[] = [];
+      if (parsedUsers && typeof parsedUsers === 'object') {
+        Object.entries(parsedUsers).forEach(([key, rec]: [string, any]) => {
+          if (!rec || typeof rec !== 'object') return;
+          const lowerKey = key.toLowerCase();
+          if (lowerKey === 'pebblesthepenguinishaany83') return;
+
+          const hasLocalHash = typeof rec.passwordHash === 'string' && rec.passwordHash.startsWith('enc_sha256:');
+          const isAuthSessionOrder =
+            Boolean(authToken) &&
+            activeKey === lowerKey &&
+            (Boolean(rec.pendingVipPass) || (Array.isArray(rec.purchasedItemIds) && rec.purchasedItemIds.length > 0));
+
+          if (hasLocalHash || isAuthSessionOrder) {
+            candidates.push({
+              username: rec.username || key,
+              name: rec.name,
+              email: rec.email,
+              passwordHash: hasLocalHash ? rec.passwordHash : undefined,
+              createdAt: rec.createdAt,
+              lastLogin: rec.lastLogin,
+              points: rec.points,
+              avatar: rec.avatar,
+              purchasedItemIds: rec.purchasedItemIds,
+              pendingVipPass: rec.pendingVipPass,
+            });
+          }
+        });
+      }
+
+      if (candidates.length === 0) {
+        if (pingId && socket && socket.connected) {
+          socket.emit('client:ping_ack', { pingId, recoveredAccounts: 0, mergedOrders: 0 });
+        }
+        return { success: true, recoveredAccounts: 0, mergedOrders: 0 };
+      }
+
+      const backend = getEffectiveBackendUrl();
+      if (!backend) {
+        return { success: false, recoveredAccounts: 0, mergedOrders: 0 };
+      }
+
+      const res = await fetch(`${backend}/api/users/recover-local`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ accounts: candidates.slice(0, 50), pingId }),
+      });
+      const parsed = await safeParseJsonResponse(res);
+      const recoveredAccounts = Number(parsed.data?.recoveredAccounts) || 0;
+      const mergedOrders = Number(parsed.data?.mergedOrders) || 0;
+
+      if (pingId && socket && socket.connected) {
+        socket.emit('client:ping_ack', { pingId, recoveredAccounts, mergedOrders });
+      }
+
+      return {
+        success: parsed.ok,
+        recoveredAccounts,
+        mergedOrders,
+      };
+    } catch {
+      if (pingId && socket && socket.connected) {
+        socket.emit('client:ping_ack', { pingId, recoveredAccounts: 0, mergedOrders: 0 });
+      }
+      return { success: false, recoveredAccounts: 0, mergedOrders: 0 };
+    }
+  };
+
+  const promise = run();
+  if (!pingId) {
+    recoveryInFlight = promise.finally(() => {
+      recoveryInFlight = null;
+    });
+    return recoveryInFlight;
+  }
+  return promise;
+}
+
+export async function triggerAdminPingSync(): Promise<{
+  success: boolean;
+  summary?: AdminPingSummary;
+  error?: string;
+}> {
+  if (typeof window === 'undefined' || !authToken) {
+    lastSyncError = 'Reconnect required before running Ping & Sync.';
+    notifyRealtimeStatus();
+    return { success: false, error: lastSyncError };
+  }
+  const backend = getEffectiveBackendUrl();
+  const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  try {
+    const res = await fetch(`${backend}/api/admin/ping`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    const latencyMs = Math.max(
+      1,
+      Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt)
+    );
+    const parsed = await safeParseJsonResponse(res);
+    if (!parsed.ok || !parsed.data?.success) {
+      lastSyncError = parsed.data?.error || `Admin Ping failed (HTTP ${parsed.status}).`;
+      notifyRealtimeStatus();
+      return { success: false, error: lastSyncError };
+    }
+
+    if (parsed.data.users && typeof parsed.data.users === 'object') {
+      const raw = localStorage.getItem(USERS_STORAGE_KEY);
+      const existing = raw ? JSON.parse(raw) : {};
+      const merged: Record<string, any> = { ...existing };
+      Object.entries(parsed.data.users).forEach(([key, rec]) => {
+        const lowerKey = key.toLowerCase();
+        if (rec && typeof rec === 'object') {
+          merged[lowerKey] = {
+            ...(merged[lowerKey] || {}),
+            ...(rec as any),
+            username: (rec as any).username || merged[lowerKey]?.username || key,
+          };
+        }
+      });
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(merged));
+      window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: merged }));
+    }
+
+    if (Array.isArray(parsed.data.onlineUsers)) {
+      currentOnlineUsersList = parsed.data.onlineUsers;
+      window.dispatchEvent(new CustomEvent('gameland_online_users_list_update', { detail: parsed.data.onlineUsers }));
+    }
+
+    lastSyncAt = new Date().toISOString();
+    lastSyncError = null;
+    notifyRealtimeStatus();
+
+    return {
+      success: true,
+      summary: {
+        pingId: parsed.data.pingId,
+        requestedAt: parsed.data.requestedAt || lastSyncAt,
+        latencyMs,
+        pingedDevices: 0,
+        connectedSockets: Number(parsed.data.connectedSockets) || 0,
+        recoveredAccounts: 0,
+        mergedOrders: 0,
+        pendingVipOrdersCount: Number(parsed.data.pendingVipOrdersCount) || 0,
+        totalUsers: Number(parsed.data.totalUsers) || 0,
+        inProgress: true,
+      },
+    };
+  } catch (err: any) {
+    lastSyncError = err?.message || 'Unable to reach backend server during Ping.';
+    notifyRealtimeStatus();
+    return { success: false, error: lastSyncError };
+  }
+}
+
+export async function submitOrderToServer(payload: {
+  purchasedItemId?: string;
+  pendingVipPass?: any;
+  activeProfileFrame?: string;
+  unlockedTitles?: string[];
+  mysteryGifts?: any[];
+  snacksInventory?: Record<string, number>;
+}): Promise<{ success: boolean; user?: any; error?: string }> {
+  if (typeof window === 'undefined' || !authToken) {
+    return { success: false, error: 'Not authenticated' };
+  }
+  const backend = getEffectiveBackendUrl();
+  try {
+    const res = await fetch(`${backend}/api/users/orders`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error while saving order.' };
+  }
+}
+
+export async function resolveVipOrderOnServer(
+  username: string,
+  action: 'approve' | 'reject'
+): Promise<{ success: boolean; user?: any; error?: string }> {
+  if (typeof window === 'undefined' || !authToken) {
+    return { success: false, error: 'Reconnect required before resolving orders.' };
+  }
+  const backend = getEffectiveBackendUrl();
+  try {
+    const res = await fetch(`${backend}/api/users/${encodeURIComponent(username.toLowerCase())}/vip-order/resolve`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ action }),
+    });
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error while resolving VIP order.' };
   }
 }

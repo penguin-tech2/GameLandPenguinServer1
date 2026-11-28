@@ -31,6 +31,7 @@ import {
 } from '../utils/auth';
 import { PenguinMascot } from './PenguinMascot';
 import { SnowfallEffect } from './SnowfallEffect';
+import { recoverLocalAccountsToServer } from '../utils/socketClient';
 
 interface AuthEntryProps {
   onLoginSuccess: (user: UserAccount) => void;
@@ -61,6 +62,7 @@ export const AuthEntry: React.FC<AuthEntryProps> = ({ onLoginSuccess, initialErr
   useEffect(() => {
     refreshAccountsList();
     refreshTestAccounts();
+    void recoverLocalAccountsToServer();
   }, []);
 
   useEffect(() => {

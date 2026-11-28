@@ -46,6 +46,7 @@ import {
   emitSocketUserActivity,
   getRealtimeSyncStatus,
   RealtimeSyncStatus,
+  recoverLocalAccountsToServer,
 } from './utils/socketClient';
 import { recordFavoritesChange, evaluateTrophies } from './utils/trophies';
 import { PenguinMascot } from './components/PenguinMascot';
@@ -90,6 +91,10 @@ export default function App() {
   const [reconnectLoading, setReconnectLoading] = useState(false);
   const [reconnectError, setReconnectError] = useState<string | null>(null);
   const [reconnectDismissed, setReconnectDismissed] = useState(false);
+
+  useEffect(() => {
+    void recoverLocalAccountsToServer();
+  }, []);
 
   useEffect(() => {
     syncUsersWithServer();
