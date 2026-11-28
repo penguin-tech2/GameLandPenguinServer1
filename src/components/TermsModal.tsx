@@ -49,8 +49,8 @@ export const TermsModal: React.FC<TermsModalProps> = ({
 
   const email1 = "ishaany83@gmail.com";
   const email2 = "ishaan.yadav@franklinsabers.org";
-  const effectiveDate = "October 27, 2026";
-  const documentVersion = "3.2.0 (Comprehensive AGPLv3 Legal Edition)";
+  const effectiveDate = "November 28, 2026";
+  const documentVersion = "3.3.0 (Dedicated Server Migration Edition)";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
@@ -269,7 +269,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-purple-400">Governance</span>
                   </div>
                   <p className="text-xs text-slate-300 pl-7 leading-relaxed">
-                    Site operators retain absolute discretion to investigate alleged infractions. Penalties operate on an escalating tier: <em>(i) Formal Warning; (ii) Forfeiture of Virtual Coins and Streaks; (iii) Temporary Access Suspension (24–72 hours); (iv) Permanent Revocation of User Profile &amp; Network Blacklist.</em>
+                    Site operators retain absolute discretion to investigate alleged infractions. Penalties operate on an escalating tier: <em>(i) Formal Warning; (ii) Forfeiture of Virtual Coins and Streaks; (iii) Timed Account Suspension (1 hour up to 30 days, enforced with immediate live sign-out and visible expiration timestamp); (iv) Permanent Account Ban &amp; Immediate Session Disconnection with recorded administrative reason.</em>
                   </p>
                 </div>
               </div>
@@ -305,7 +305,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                     <span>Educational &amp; Non-Commercial Arcade Mission</span>
                   </h4>
                   <p className="text-slate-300 pl-6 leading-relaxed">
-                    GameLand Penguin is operated as an open, accessible, non-commercial educational project designed to showcase client-side web development, containerized microservices on Google Cloud Run, and high-performance HTML5 canvas gaming. All features are offered free of charge. No monetary subscriptions, real-money transactions, or microtransaction fees exist on the platform.
+                    GameLand Penguin is operated as an open, accessible, non-commercial educational project designed to showcase client-side web development, real-time Node.js/Socket.IO backend architecture (successfully migrated from Google Cloud Run to our dedicated backend server), and high-performance HTML5 canvas gaming. All features are offered free of charge. No monetary subscriptions, real-money transactions, or microtransaction fees exist on the platform.
                   </p>
                 </div>
 
@@ -396,6 +396,17 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                     If any provision of this Agreement is held to be unlawful, void, or for any reason unenforceable by a court of competent jurisdiction, that provision shall be deemed severable and shall not affect the validity and enforceability of any remaining provisions. This document represents the entire understanding between the User and GameLand Penguin concerning the subject matter herein.
                   </p>
                 </div>
+
+                {/* 11. Backend Migration, Account Sync & Recovery */}
+                <div>
+                  <h4 className="font-bold text-white text-xs sm:text-sm mb-1 flex items-center gap-2">
+                    <span className="text-cyan-400 font-mono">11.0</span>
+                    <span>Backend Server Migration, Order Sync &amp; Local Account Recovery</span>
+                  </h4>
+                  <p className="text-slate-300 pl-6 leading-relaxed">
+                    Backend account, Fish Coin, VIP pass order, and moderation records have been migrated from Google Cloud Run to our dedicated backend server. Account creation and sign-in require live server verification (returning a clear connection notice if the server is temporarily unreachable). For accounts previously created only in local browser storage prior to this migration, GameLand automatically migrates missing profiles and un-synced store orders to the dedicated server upon site visit or administrator sync ping while keeping existing authoritative server balances and permissions intact.
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -456,17 +467,17 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                     <span>1. Minimalist Data Collection Principle</span>
                   </h4>
                   <p className="text-slate-300 pl-5 leading-relaxed">
-                    GameLand collects only the bare minimum technical information required to persist your game saves and virtual profile: your chosen alphanumeric nickname/handle, an encrypted password hash (via client-side salt hashing), points balance, and avatar cosmetics. We do not require, request, or store telephone numbers, physical addresses, biometric data, or location data.
+                    GameLand collects only the minimum information required to run your profile on our migrated backend server: your chosen alphanumeric username, optional display name or email address (if voluntarily provided), a salted/encrypted password hash (automatically upgraded to server-side scrypt hashing on login), Fish Coins balance, avatar cosmetics, VIP tier/order status, and moderation records. We do not require, request, or store telephone numbers, physical addresses, payment credentials, biometric data, or precise location data.
                   </p>
                 </div>
 
                 <div>
                   <h4 className="font-bold text-emerald-300 flex items-center gap-1.5 mb-1">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>2. Local Browser Storage Primacy</span>
+                    <span>2. In-Memory Session Security &amp; Local Browser Storage</span>
                   </h4>
                   <p className="text-slate-300 pl-5 leading-relaxed">
-                    Most application state—including favorite bookmarks, audio volume preferences, and unlocked local titles—is maintained strictly within your device&apos;s local browser storage (<code>localStorage</code>). This data remains on your physical machine and is never transmitted to outside analytics providers.
+                    Live authentication tokens are kept strictly in temporary JavaScript runtime memory and are automatically cleared whenever you refresh or close your browser tab (prompting an inline password Reconnect to restore live sync). Local browser storage (<code>localStorage</code>) is used for client preferences such as favorites, volume settings, cached profile view state, and one-time recovery of legacy offline accounts onto the dedicated server—never for cross-site advertising tracking.
                   </p>
                 </div>
 
@@ -483,10 +494,10 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                 <div>
                   <h4 className="font-bold text-emerald-300 flex items-center gap-1.5 mb-1">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>4. Account Deletion &amp; Data Erasure</span>
+                    <span>4. Real-Time Online Presence &amp; Data Erasure Requests</span>
                   </h4>
                   <p className="text-slate-300 pl-5 leading-relaxed">
-                    Users can permanently delete their account records at any time. Simply submit a deletion request to <code>ishaany83@gmail.com</code> or ask an administrator in the support form. All corresponding database entries and server backups will be permanently purged within 48 business hours.
+                    While signed in with an active session token, the dedicated backend tracks live Socket.IO connection status and the currently opened game title solely for real-time online presence, live coin/VIP updates, and immediate ban/suspension enforcement; disconnecting or signing out immediately ends live presence tracking. Parents or users may submit data inspection or erasure requests to <code>ishaany83@gmail.com</code> (or <code>ishaan.yadav@franklinsabers.org</code>), and verified requests are processed within 48 business hours.
                   </p>
                 </div>
               </div>
