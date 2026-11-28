@@ -1,5 +1,6 @@
 {
   "535": {
+    "points": 12,
     "username": "535",
     "name": "353",
     "email": "Bryce.Vantholen@Sabers.Org",
@@ -15,9 +16,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "999": {
+    "points": 12,
     "username": "999",
     "name": "sebastian",
     "email": "Sebastian.friedenberger@franklinsaber.org",
@@ -33,9 +35,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "1234": {
+    "points": 11,
     "username": "1234",
     "name": "timmi",
     "email": "William.Wagner@franklinsabers.org",
@@ -51,9 +54,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "2026": {
+    "points": 11,
     "username": "2026",
     "name": "King BOB",
     "email": "leighton.pollatz@franklinsabers.org",
@@ -68,9 +72,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "8945": {
+    "points": 11,
     "username": "8945",
     "name": "8945",
     "email": "lerbon800@gmail.com",
@@ -86,9 +91,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "12345": {
+    "points": 11,
     "username": "12345",
     "name": "Camden",
     "email": "Camden.Laehn@franklinsabers.org",
@@ -104,9 +110,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "674167": {
+    "points": 16,
     "username": "674167",
     "name": "Peter",
     "email": "Peter@gmail.com",
@@ -122,9 +129,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "123456789": {
+    "points": 12,
     "username": "123456789",
     "name": "bobbyportis82",
     "email": "abc@gmail.com",
@@ -140,20 +148,20 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "pebblesthepenguinishaany83": {
+    "points": 80,
     "username": "Pebblesthepenguinishaany83",
     "name": "Pebbles (Ishaan)",
     "email": "ishaany83@gmail.com",
     "createdAt": "2026-11-14T00:51:44.613Z",
-    "lastLogin": "2026-11-28T18:54:08.739Z",
+    "lastLogin": "2026-11-28T19:37:30.758Z",
     "isAdmin": true,
     "isVip": true,
     "vipLevel": "Diamond",
     "adminClaimed": true,
     "passwordHash": "scrypt:61881ff202c697bb3e4fb6d869023e4c:b938ec8910ad5a60060ba106a21c13ce1fe51a60a080895164766ce8f77929f41343af34ac408c440ffa9c17f5f9ea6f636556e3adaf5416d4859aeaffd1721e",
-    "points": 80,
     "loginStreak": 1,
     "lastStreakDate": "2026-11-27",
     "hasPenguinBadge": true,
@@ -165,7 +173,8 @@
     "activeProfileFrame": "ring-2 ring-amber-400 ring-offset-2 ring-offset-slate-900 shadow-lg shadow-amber-500/50 animate-pulse",
     "snacksInventory": {},
     "penguinHappiness": 100,
-    "penguinFeedCount": 2
+    "penguinFeedCount": 2,
+    "isBanned": false
   },
   "test_pass_alpha": {
     "points": 21,
@@ -209,7 +218,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "test_pass_vip": {
     "points": 32,
@@ -232,7 +242,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "gamer": {
     "points": 260,
@@ -249,7 +260,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "pebbles": {
     "points": 260,
@@ -266,7 +278,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "moksh": {
     "points": 14,
@@ -290,7 +303,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "helloooooooo": {
     "points": 15,
@@ -323,7 +337,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "guy333": {
     "points": 11,
@@ -344,7 +359,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "gdkid": {
     "points": 265,
@@ -369,7 +385,8 @@
     "vipGrantedAt": "2026-08-25T16:51:23.073Z",
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "vip_member_3339": {
     "points": 10,
@@ -388,7 +405,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "gamerthegamemcbooootay": {
     "points": 13,
@@ -410,7 +428,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "gunveersingh": {
     "points": 11,
@@ -434,7 +453,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "easton": {
     "points": 12,
@@ -457,7 +477,8 @@
     "isAdmin": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "everett": {
     "points": 12,
@@ -482,7 +503,8 @@
     "isAdmin": false,
     "snacksInventory": {},
     "penguinHappiness": 100,
-    "penguinFeedCount": 1
+    "penguinFeedCount": 1,
+    "isBanned": false
   },
   "esmr": {
     "points": 11,
@@ -504,7 +526,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "rsmr": {
     "points": 12,
@@ -527,7 +550,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "vip_member_9144": {
     "points": 10,
@@ -546,7 +570,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "imdagoat": {
     "points": 11,
@@ -569,7 +594,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "tyler": {
     "points": 12,
@@ -591,7 +617,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "landon": {
     "points": 11,
@@ -613,7 +640,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "gru": {
     "points": 14,
@@ -636,7 +664,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "gfvbyfrbv": {
     "points": 11,
@@ -660,7 +689,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "sabers6414": {
     "points": 11,
@@ -687,7 +717,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "life": {
     "points": 13,
@@ -710,7 +741,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "girl23": {
     "points": 11,
@@ -731,7 +763,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "kingboy": {
     "points": 11,
@@ -751,7 +784,8 @@
     "mysteryGifts": [],
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "pky": {
     "points": 135,
@@ -769,7 +803,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "micah9081": {
     "points": 11,
@@ -799,7 +834,8 @@
     "isVip": false,
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "notwesley": {
     "points": 12,
@@ -821,7 +857,8 @@
     "activeProfileFrame": "ring-2 ring-fuchsia-400 ring-offset-2 ring-offset-slate-900 shadow-xl shadow-fuchsia-500/70",
     "snacksInventory": {},
     "penguinHappiness": 85,
-    "penguinFeedCount": 0
+    "penguinFeedCount": 0,
+    "isBanned": false
   },
   "health_check_user": {
     "points": 10,
@@ -830,7 +867,9 @@
     "username": "health_check_user",
     "passwordHash": "enc_sha256:5394be75fc03db72faff7763c0f3ecbf24c3932a46d13075649076da04c230eb",
     "email": "hc@test.local",
-    "name": "HC User"
+    "name": "HC User",
+    "isBanned": false,
+    "isAdmin": false
   },
   "encrypt_test_user_77": {
     "points": 10,
@@ -839,9 +878,12 @@
     "username": "encrypt_test_user_77",
     "email": "enc@test.com",
     "name": "Encrypted User",
-    "passwordHash": "enc_sha256:77786be12cc5fd23d9b0936b343366afdc953c1d2bc88cc407087692836ad770"
+    "passwordHash": "enc_sha256:77786be12cc5fd23d9b0936b343366afdc953c1d2bc88cc407087692836ad770",
+    "isBanned": false,
+    "isAdmin": false
   },
   "robert": {
+    "points": 15,
     "username": "robert",
     "name": "robert",
     "email": "robert.zimmanck@franklinsabers.org",
@@ -857,9 +899,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "hhiiii": {
+    "points": 12,
     "username": "hhiiii",
     "name": "wdfrrrakl",
     "email": "jackson.mauga@franklinsabers.org",
@@ -875,9 +918,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "thyghuyew": {
+    "points": 12,
     "username": "thyghuyew",
     "name": "eg 67",
     "email": "tyler.nelson@sabers.com",
@@ -892,9 +936,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "gdkid67": {
+    "points": 12,
     "username": "gdkid67",
     "name": "GDKID67",
     "email": "sdjkhaslkdjfhaksjdj@gmail.com",
@@ -910,9 +955,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "romanrizz": {
+    "points": 17,
     "username": "romanrizz",
     "name": "romanrizz67",
     "email": "roman.stresk@franklinsabers.org",
@@ -940,9 +986,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 17
+    "isBanned": false
   },
   "haha": {
+    "points": 14,
     "username": "haha",
     "name": "SHUTYOURFCKINGAHHUP",
     "email": "yomigominotfake@gmail.com",
@@ -958,9 +1005,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "maxlevl": {
+    "points": 13,
     "username": "maxlevl",
     "name": "MAXLEVL",
     "email": "max.heiderer@franklinsabers.org",
@@ -978,9 +1026,10 @@
     },
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "bestpilot2000": {
+    "points": 13,
     "username": "bestpilot2000",
     "name": "Bhavy",
     "email": "bestpilot.200@gmail.com",
@@ -1001,9 +1050,10 @@
     },
     "penguinHappiness": 100,
     "penguinFeedCount": 3,
-    "points": 13
+    "isBanned": false
   },
   "riyanking4": {
+    "points": 13,
     "username": "riyanking4",
     "name": "RiyanKing4",
     "email": "riyan.mehta@gmail.com",
@@ -1019,9 +1069,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "artur5389": {
+    "points": 11,
     "username": "artur5389",
     "name": "Artur",
     "email": "arthur.magwitz@franklinsabers.org",
@@ -1037,9 +1088,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "nasadude": {
+    "points": 27,
     "username": "nasadude",
     "name": "NASADude",
     "email": "Benjamin.braun@gmail.com",
@@ -1055,9 +1107,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 27
+    "isBanned": false
   },
   "julfab": {
+    "points": 14,
     "username": "julfab",
     "name": "Julien Fabian",
     "email": "julien.fabian@franklinsabers.com",
@@ -1073,9 +1126,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "h9knight": {
+    "points": 11,
     "username": "h9knight",
     "name": "H9Knight",
     "email": "dodo44_s@hotmail.com",
@@ -1091,9 +1145,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "solo": {
+    "points": 18,
     "username": "solo",
     "name": "solo",
     "email": "Solomon@FranklenSabers.org",
@@ -1109,9 +1164,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 18
+    "isBanned": false
   },
   "butterchickenman": {
+    "points": 0,
     "username": "butterchickenman",
     "name": "AR",
     "email": "aarav.singh@franklinsabers.org",
@@ -1127,9 +1183,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "william1234": {
+    "points": 12,
     "username": "william1234",
     "name": "william",
     "email": "william.wolter@franklinsabers.org",
@@ -1145,9 +1202,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "hihi": {
+    "points": 12,
     "username": "hihi",
     "name": "hihi",
     "email": "hi@gmail.com",
@@ -1163,9 +1221,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "eastons": {
+    "points": 15,
     "username": "eastons",
     "name": "EastonTooTuff378",
     "email": "hgyhg@gmail.com",
@@ -1181,9 +1240,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "luka": {
+    "points": 12,
     "username": "luka",
     "name": "LUka",
     "email": "adfhu@gmail.com",
@@ -1199,9 +1259,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "sabers6413": {
+    "points": 11,
     "username": "sabers6413",
     "name": "wolf78982",
     "email": "logan.gradall@franklinsabers.org",
@@ -1216,9 +1277,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "mrmonkey2222": {
+    "points": 11,
     "username": "mrmonkey2222",
     "name": "e.g.Yousef Hamed",
     "email": "e.g.yousef.hamed@franklinsabers.org",
@@ -1234,9 +1296,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "fateh": {
+    "points": 12,
     "username": "fateh",
     "name": "Fateh",
     "email": "Fateh.Dhillon@FranklinSabers.org",
@@ -1252,9 +1315,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "mason": {
+    "points": 11,
     "username": "mason",
     "name": "Mason",
     "email": "Mason.moeller@franklinsabers.org",
@@ -1270,9 +1334,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "panda_man0009": {
+    "points": 11,
     "username": "panda_man0009",
     "name": "Everett",
     "email": "everett.dubinski@franklinsabers.org",
@@ -1288,9 +1353,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "thegoat2026": {
+    "points": 11,
     "username": "thegoat2026",
     "name": "Owen Vargas",
     "email": "owen.vargas@franklinsabers.org",
@@ -1306,9 +1372,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "pickle": {
+    "points": 11,
     "username": "pickle",
     "name": "pickle67",
     "email": "mathew.bickel@gmail.com",
@@ -1324,9 +1391,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "hiiii": {
+    "points": 12,
     "username": "hiiii",
     "name": "djeneruibrebfel",
     "email": "everett.clark@franklinsabers.org",
@@ -1341,9 +1409,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "fateh_d": {
+    "points": 11,
     "username": "fateh_d",
     "name": "Fateh_D",
     "email": "Fateh.Dhillon@franklinsabers.org",
@@ -1359,9 +1428,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "robertzimmanck": {
+    "points": 15,
     "username": "robertzimmanck",
     "name": "robert zimmanck",
     "email": "robert.zimmanck@franklinsabers.org",
@@ -1377,9 +1447,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "roman2468": {
+    "points": 19,
     "username": "roman2468",
     "name": "roman2468",
     "email": "roman.streske@gmail.com",
@@ -1395,9 +1466,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 19
+    "isBanned": false
   },
   "max1234": {
+    "points": 15,
     "username": "max1234",
     "name": "max",
     "email": "maxen.groark@franklinsabers.org",
@@ -1414,9 +1486,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "kingboy1": {
+    "points": 12,
     "username": "kingboy1",
     "name": "Kousthub",
     "email": "kousthub.nethi@franklinsabers.org",
@@ -1432,9 +1505,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "solosolo": {
+    "points": 13,
     "username": "solosolo",
     "name": "solosolo",
     "email": "Solomonyang@franklensabers.com",
@@ -1450,9 +1524,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "bbplays27": {
+    "points": 11,
     "username": "bbplays27",
     "name": "BBplays27",
     "email": "Brayden.Bozich@franklinsabers.org",
@@ -1468,9 +1543,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gdkid6767": {
+    "points": 11,
     "username": "gdkid6767",
     "name": "GDKID6767",
     "email": "alufhaldjkf@gmail.com",
@@ -1486,9 +1562,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "sealo1242": {
+    "points": 12,
     "username": "sealo1242",
     "name": "Watch and Learn!",
     "email": "elliot.wellen@franklinsabers.org",
@@ -1504,9 +1581,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "singh": {
+    "points": 14,
     "username": "singh",
     "name": "YuvrajSingh",
     "email": "Yuvraj.Dhillon@franklinsabers.org",
@@ -1521,9 +1599,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "cotten": {
+    "points": 16,
     "username": "cotten",
     "name": "cotten",
     "email": "colton@d.com",
@@ -1539,9 +1618,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "gabriel_zielinsi": {
+    "points": 0,
     "username": "gabriel_zielinsi",
     "name": "gabriel_zielinsk",
     "email": "gabriel.zielinski@franklinsabers.org",
@@ -1556,9 +1636,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "juldoesdabs": {
+    "points": 11,
     "username": "juldoesdabs",
     "name": "JulDoesDabs",
     "email": "julien.Fabian@franklinsabers.org",
@@ -1574,9 +1655,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "misterism92": {
+    "points": 21,
     "username": "misterism92",
     "name": "misterism",
     "email": "matthew.solomon@franklinsabers.org",
@@ -1592,9 +1674,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 21
+    "isBanned": false
   },
   "jacktheman": {
+    "points": 12,
     "username": "jacktheman",
     "name": "Jack",
     "email": "jackson.salmon@franklinsabers.org",
@@ -1610,9 +1693,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "hihihihi": {
+    "points": 19,
     "username": "hihihihi",
     "name": "hihihi",
     "email": "hihi@gmail.com",
@@ -1628,9 +1712,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 19
+    "isBanned": false
   },
   "the_goat_2026": {
+    "points": 0,
     "username": "the_goat_2026",
     "name": "owen vargas",
     "email": "owen.vargas@franklinsabers.org",
@@ -1647,9 +1732,10 @@
     "snacksInventory": {},
     "penguinHappiness": 100,
     "penguinFeedCount": 1,
-    "points": 0
+    "isBanned": false
   },
   "panda": {
+    "points": 11,
     "username": "panda",
     "name": "panda",
     "email": "everett.dubinski@franklinsbers.org",
@@ -1664,9 +1750,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "jesusiskng": {
+    "points": 11,
     "username": "jesusiskng",
     "name": "jase",
     "email": "jase.balladares@franklinsabers.org",
@@ -1682,9 +1769,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gamer213": {
+    "points": 11,
     "username": "gamer213",
     "name": "long dask",
     "email": "yousef.hamed@franklinsabers.org",
@@ -1699,9 +1787,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gamer21242323": {
+    "points": 11,
     "username": "gamer21242323",
     "name": "yo bro",
     "email": "yousef.hamed@franklinsabers.org",
@@ -1717,9 +1806,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "iliketrees": {
+    "points": 13,
     "username": "iliketrees",
     "name": "oliver",
     "email": "oliver.phillips@franklinsabers.org",
@@ -1735,9 +1825,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "rizzler": {
+    "points": 12,
     "username": "rizzler",
     "name": "pax",
     "email": "Paxton.wasilewski@Franklinsabers.org",
@@ -1756,9 +1847,10 @@
     },
     "penguinHappiness": 100,
     "penguinFeedCount": 2,
-    "points": 12
+    "isBanned": false
   },
   "dr4g0nsw0rd": {
+    "points": 13,
     "username": "dr4g0nsw0rd",
     "name": "bob",
     "email": "siddharth.arikeri@gmail.com",
@@ -1773,9 +1865,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "kettledagaot": {
+    "points": 11,
     "username": "kettledagaot",
     "name": "kennnyn aka kettle",
     "email": "kennyn.schneider@franklinsabers.org",
@@ -1790,9 +1883,10 @@
     "snacksInventory": {},
     "penguinHappiness": 100,
     "penguinFeedCount": 3,
-    "points": 11
+    "isBanned": false
   },
   "katherine": {
+    "points": 13,
     "username": "katherine",
     "name": "Katherine",
     "email": "katherine.magwitz@franklinsabers.org",
@@ -1808,9 +1902,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "e_g_gamer123": {
+    "points": 11,
     "username": "e_g_gamer123",
     "name": "clay",
     "email": "clayton.remm@franklensabers.org",
@@ -1825,9 +1920,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "matthewist": {
+    "points": 11,
     "username": "matthewist",
     "name": "matthew",
     "email": "matthew.solomon@franklinsabers.org",
@@ -1843,9 +1939,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "luckyb_147": {
+    "points": 19,
     "username": "luckyb_147",
     "name": "MJ",
     "email": "micah.romo@franklinsabers.org",
@@ -1863,9 +1960,10 @@
     },
     "penguinHappiness": 93,
     "penguinFeedCount": 1,
-    "points": 19
+    "isBanned": false
   },
   "fateh_dhillon": {
+    "points": 12,
     "username": "fateh_dhillon",
     "name": "Fateh_DHILLON",
     "email": "Fateh.Dhillon@franklinsabers.org",
@@ -1881,9 +1979,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "6767641hash": {
+    "points": 12,
     "username": "6767641hash",
     "name": "auraman",
     "email": "falsity@franklinsabers.org",
@@ -1899,9 +1998,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "backupmaxlevel": {
+    "points": 11,
     "username": "backupmaxlevel",
     "name": "backupMAXLEVEL",
     "email": "max.heiderer@franklinsabers.org",
@@ -1917,9 +2017,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "thegingerbreadnoob": {
+    "points": 30,
     "username": "thegingerbreadnoob",
     "name": "TheGingerBreadNoob",
     "email": "jack.papanastasiou@franklinsabers.org",
@@ -1937,9 +2038,10 @@
     },
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 30
+    "isBanned": false
   },
   "gamer_123": {
+    "points": 9,
     "username": "gamer_123",
     "name": "bob",
     "email": "haris.hoxha@franklinsabers.org",
@@ -1955,9 +2057,10 @@
     "snacksInventory": {},
     "penguinHappiness": 97,
     "penguinFeedCount": 1,
-    "points": 9
+    "isBanned": false
   },
   "gamer232": {
+    "points": 12,
     "username": "gamer232",
     "name": "you bross",
     "email": "yousef.hamed@franklinsabers.org",
@@ -1973,9 +2076,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "4rrrrrr": {
+    "points": 11,
     "username": "4rrrrrr",
     "name": "er44444444444",
     "email": "waleed.raed@franklinsabers.org",
@@ -1991,9 +2095,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "diddle_monger": {
+    "points": 503,
     "username": "diddle_monger",
     "name": "Diddle_monger",
     "email": "theo.robinson@Franklinsabers.com",
@@ -2033,9 +2138,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 503
+    "isBanned": false
   },
   "alextheking": {
+    "points": 17,
     "username": "alextheking",
     "name": "AlextheKing",
     "email": "alexander.vuksa@franklinsabers.org",
@@ -2052,9 +2158,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 17
+    "isBanned": false
   },
   "abdallah": {
+    "points": 13,
     "username": "abdallah",
     "name": "Abdallah",
     "email": "Abdallah.elimam@gmail.com",
@@ -2070,9 +2177,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "jamo": {
+    "points": 12,
     "username": "jamo",
     "name": "JAMO",
     "email": "Jdogparker18@gmail.com",
@@ -2088,9 +2196,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "ronaldinho": {
+    "points": 11,
     "username": "ronaldinho",
     "name": "TheJogoBonitoGOD",
     "email": "HAmidmehmood@franklinsabers.org",
@@ -2106,9 +2215,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "xander": {
+    "points": 15,
     "username": "xander",
     "name": "xander",
     "email": "alexander.torres@franklinsabers.org",
@@ -2124,9 +2234,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "yoshijunior": {
+    "points": 11,
     "username": "yoshijunior",
     "name": "YoshiJunior",
     "email": "falsity@franklinsabers.org",
@@ -2141,9 +2252,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "tatumisgoat0": {
+    "points": 13,
     "username": "tatumisgoat0",
     "name": "Tatumgoat",
     "email": "Masis.flynn@gmail.com",
@@ -2159,9 +2271,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "ebikekid": {
+    "points": 17,
     "username": "ebikekid",
     "name": "Aarush Anup",
     "email": "aarush.anup@franklinsabers.org",
@@ -2178,9 +2291,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 17
+    "isBanned": false
   },
   "owenthegoat_04": {
+    "points": 11,
     "username": "owenthegoat_04",
     "name": "owenthegoat_04",
     "email": "owent34@icloud.com",
@@ -2196,9 +2310,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "cotten1": {
+    "points": 12,
     "username": "cotten1",
     "name": "cotten1",
     "email": "cotten.fluder@franklinsabers.org",
@@ -2216,9 +2331,10 @@
     },
     "penguinHappiness": 100,
     "penguinFeedCount": 1,
-    "points": 12
+    "isBanned": false
   },
   "stuebs615": {
+    "points": 13,
     "username": "stuebs615",
     "name": "STUEBS615",
     "email": "Miles.stuebner@franklinsabers.org",
@@ -2234,9 +2350,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "razvan": {
+    "points": 11,
     "username": "razvan",
     "name": "RAZIRIZZLER",
     "email": "razvan.schipp@franklinsabers.org",
@@ -2255,9 +2372,10 @@
     },
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "676767676767676767": {
+    "points": 11,
     "username": "676767676767676767",
     "name": "Hey guys",
     "email": "Helena.Dillon@franklinsabers.org",
@@ -2273,9 +2391,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "bob": {
+    "points": 11,
     "username": "bob",
     "name": "bob",
     "email": "leighton.pollatz@franklinsabers.org",
@@ -2291,9 +2410,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "test_pass_9931": {
+    "points": 11,
     "username": "test_pass_9931",
     "name": "Single-Use Test Pass #9931",
     "email": "test_9931@gameland.test",
@@ -2312,9 +2432,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "hfuoahemsjicfohwersiuhjgximow": {
+    "points": 11,
     "username": "hfuoahemsjicfohwersiuhjgximow",
     "name": "johnny boy",
     "email": "john.caccamo@franklinsabers.org",
@@ -2329,9 +2450,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "inaaya": {
+    "points": 11,
     "username": "inaaya",
     "name": "inaaya",
     "email": "inaaya.ahmad@franklinsabers.org",
@@ -2347,9 +2469,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "tuffboi": {
+    "points": 11,
     "username": "tuffboi",
     "name": "tuffboi",
     "email": "William.Wagner@franklinsabers.org",
@@ -2365,9 +2488,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "ayushikushi": {
+    "points": 11,
     "username": "ayushikushi",
     "name": "AyushiKushi",
     "email": "Ayushman.Mukherjee@franklinsabers.org",
@@ -2383,9 +2507,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "sho300": {
+    "points": 14,
     "username": "sho300",
     "name": "Shou yash",
     "email": "Shouyash@gmail.com",
@@ -2401,9 +2526,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "1mcshwrvr": {
+    "points": 11,
     "username": "1mcshwrvr",
     "name": "1 McShwr VR",
     "email": "logan.alles@franklinsabers.org",
@@ -2419,9 +2545,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "huzzmaster69": {
+    "points": 11,
     "username": "huzzmaster69",
     "name": "HUZZZ",
     "email": "felix.cortez.franklinsabers@aol.com",
@@ -2437,9 +2564,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "tytytyytytyt": {
+    "points": 12,
     "username": "tytytyytytyt",
     "name": "tyler",
     "email": "tyler.nelson@sabers.org",
@@ -2455,9 +2583,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "johnnhoji": {
+    "points": 13,
     "username": "johnnhoji",
     "name": "john",
     "email": "john.caccamo@franklinsabers.org",
@@ -2473,9 +2602,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "noah": {
+    "points": 11,
     "username": "noah",
     "name": "noah",
     "email": "noahmarkovic@franklinsabers.org",
@@ -2491,9 +2621,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "cwellid": {
+    "points": 11,
     "username": "cwellid",
     "name": "C.Wied",
     "email": "conrad.wied@franklinsabers.org",
@@ -2509,9 +2640,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "rbro727": {
+    "points": 13,
     "username": "rbro727",
     "name": "Rbr0727",
     "email": "brody.ryan@franklinsabers.org",
@@ -2526,9 +2658,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "test_pass_6526": {
+    "points": 11,
     "username": "test_pass_6526",
     "name": "Single-Use Test Pass #6526",
     "email": "test_6526@gameland.test",
@@ -2547,9 +2680,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "test_pass_7190": {
+    "points": 11,
     "username": "test_pass_7190",
     "name": "Single-Use Test Pass #7190",
     "email": "test_7190@gameland.test",
@@ -2568,9 +2702,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "test_pass_5051": {
+    "points": 11,
     "username": "test_pass_5051",
     "name": "Single-Use Test Pass #5051",
     "email": "test_5051@gameland.test",
@@ -2589,9 +2724,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "test_pass_6369": {
+    "points": 16,
     "username": "test_pass_6369",
     "name": "Single-Use Test Pass #6369",
     "email": "test_6369@gameland.test",
@@ -2611,9 +2747,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "eastontootuff": {
+    "points": 15,
     "username": "eastontootuff",
     "name": "e.g  EastonTooTuff",
     "email": "easton.sodemann@franklinsabers.org",
@@ -2629,9 +2766,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "chouriogoat11": {
+    "points": 14,
     "username": "chouriogoat11",
     "name": "chourioisgoat11",
     "email": "elijahman2031@icloud.com",
@@ -2647,9 +2785,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "manwithaplan": {
+    "points": 12,
     "username": "manwithaplan",
     "name": "ManWithAPlan",
     "email": "ManWithAPlan@gmail.com",
@@ -2665,9 +2804,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "xau": {
+    "points": 13,
     "username": "xau",
     "name": "Xau",
     "email": "Ayesh@gmail.com",
@@ -2683,9 +2823,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "gooner": {
+    "points": 14,
     "username": "gooner",
     "name": "Gunveer",
     "email": "Gunveer.Singh@FranklinSabers.org",
@@ -2701,9 +2842,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "ewha": {
+    "points": 11,
     "username": "ewha",
     "name": "ewha",
     "email": "evan.whaley@franklinsabers.org",
@@ -2719,9 +2861,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "hie": {
+    "points": 13,
     "username": "hie",
     "name": "hie",
     "email": "alexander.berg@franklinsabers.org",
@@ -2737,9 +2880,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "futbolbwai": {
+    "points": 16,
     "username": "futbolbwai",
     "name": "Trevor",
     "email": "Trevorwilliamdreyer@gmail.com",
@@ -2755,9 +2899,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "sadassfsasc": {
+    "points": 14,
     "username": "sadassfsasc",
     "name": "ioasjda",
     "email": "aarav.kumar@franklinsabers.org",
@@ -2773,9 +2918,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "face_67zyx": {
+    "points": 11,
     "username": "face_67zyx",
     "name": "Lucas",
     "email": "lucas.hoffman@franklinsabers.org",
@@ -2791,9 +2937,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "koper_magic": {
+    "points": 20,
     "username": "koper_magic",
     "name": "KAM",
     "email": "Kamden.koper@franklinsabers.org",
@@ -2809,9 +2956,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 20
+    "isBanned": false
   },
   "bennerrisgoted": {
+    "points": 11,
     "username": "bennerrisgoted",
     "name": "BENNERRISGOaTED",
     "email": "Bennettleerobinson@gmail.com",
@@ -2827,9 +2975,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "sebistuff": {
+    "points": 15,
     "username": "sebistuff",
     "name": "SEBAS🇲🇽",
     "email": "sebastian.rebollar@gmail.com",
@@ -2845,9 +2994,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "bootymeatgamer": {
+    "points": 5,
     "username": "bootymeatgamer",
     "name": "Booty",
     "email": "evan.upright@franklinsabers.org",
@@ -2874,9 +3024,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 5
+    "isBanned": false
   },
   "noo": {
+    "points": 11,
     "username": "noo",
     "name": "yes",
     "email": "jaxson.brown@franklinsabers.org",
@@ -2892,9 +3043,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "logas201400": {
+    "points": 12,
     "username": "logas201400",
     "name": "logan",
     "email": "logan.kust@franklinsabers.org",
@@ -2910,9 +3062,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "pooker": {
+    "points": 11,
     "username": "pooker",
     "name": "Pooker",
     "email": "parker.barnes@franklinsabers.org",
@@ -2928,9 +3081,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "ph4nt0m": {
+    "points": 13,
     "username": "ph4nt0m",
     "name": "PH4NT0M",
     "email": "Rithvik.hemprabhu@franklinsabers.org",
@@ -2946,9 +3100,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "martin": {
+    "points": 21,
     "username": "martin",
     "name": "MARTIN V.",
     "email": "desmond.ashlindeane@franklinsabers.org",
@@ -2965,9 +3120,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 21
+    "isBanned": false
   },
   "harryberry1234": {
+    "points": 12,
     "username": "harryberry1234",
     "name": "Harrison",
     "email": "hj342223@gmail.com",
@@ -2983,9 +3139,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "willyboy": {
+    "points": 11,
     "username": "willyboy",
     "name": "Will",
     "email": "will.roland@franklinsabers.org",
@@ -3001,9 +3158,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "pinkdude": {
+    "points": 11,
     "username": "pinkdude",
     "name": "Tom",
     "email": "jackson.Kroll@Franklinsabers.org",
@@ -3019,9 +3177,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "coolboy": {
+    "points": 12,
     "username": "coolboy",
     "name": "Evan",
     "email": "Evan.Host@franklinsabers.org",
@@ -3037,9 +3196,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "v201_mapalo": {
+    "points": 14,
     "username": "v201_mapalo",
     "name": "V201_Mapalo",
     "email": "mapalo.mubanga@franklinsaber.org",
@@ -3055,9 +3215,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "21351461364": {
+    "points": 15,
     "username": "21351461364",
     "name": "lebronking",
     "email": "isaac.welker@franklinsabers.org",
@@ -3073,9 +3234,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "thegoatforever": {
+    "points": 13,
     "username": "thegoatforever",
     "name": "dagoat",
     "email": "ishana.bhimavarapu@franklinsabers.org",
@@ -3091,9 +3253,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "destroyerdeclan": {
+    "points": 12,
     "username": "destroyerdeclan",
     "name": "destroyerdeclan",
     "email": "declan.raduenz@franklinsabers.org",
@@ -3109,9 +3272,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "eggame": {
+    "points": 11,
     "username": "eggame",
     "name": "154",
     "email": "louis.anthoine@franklinsabers.com",
@@ -3127,9 +3291,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "dawsonnn": {
+    "points": 14,
     "username": "dawsonnn",
     "name": "dawson",
     "email": "dawsond9535902@gmail.com",
@@ -3145,9 +3310,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "jaydog": {
+    "points": 12,
     "username": "jaydog",
     "name": "JAYDOG",
     "email": "J.Kolden@Franklin.org",
@@ -3163,9 +3329,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "owenvargas": {
+    "points": 13,
     "username": "owenvargas",
     "name": "owen vargas",
     "email": "owen.vargas@franklinsabers.org",
@@ -3181,9 +3348,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "gamer12321": {
+    "points": 13,
     "username": "gamer12321",
     "name": "frtg",
     "email": "siddharth.arikeri@gmail.org",
@@ -3201,9 +3369,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "jajaja": {
+    "points": 11,
     "username": "jajaja",
     "name": "jajaja",
     "email": "falsity@franklinsabers.org",
@@ -3219,9 +3388,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "dully": {
+    "points": 14,
     "username": "dully",
     "name": "Dullytt",
     "email": "dully@gmail.com",
@@ -3237,9 +3407,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "alexboy": {
+    "points": 11,
     "username": "alexboy",
     "name": "alex",
     "email": "alexander.perezl@icloud.com",
@@ -3255,9 +3426,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "teddysweetpuffs": {
+    "points": 14,
     "username": "teddysweetpuffs",
     "name": "TeddySweetpuffs",
     "email": "Henry.Lahmann@franklinsbaers.org",
@@ -3273,9 +3445,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "samsung": {
+    "points": 15,
     "username": "samsung",
     "name": "samsung",
     "email": "Samar.korde@franklinsabers.org",
@@ -3291,9 +3464,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "ratedrc24": {
+    "points": 12,
     "username": "ratedrc24",
     "name": "egalpeblepenguin",
     "email": "Thomas.Meyer@franklinsabers.org",
@@ -3309,9 +3483,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "scherbertwin": {
+    "points": 11,
     "username": "scherbertwin",
     "name": "reid",
     "email": "reid.scherbert@franklinsabers.org",
@@ -3328,9 +3503,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "kusdhuer": {
+    "points": 11,
     "username": "kusdhuer",
     "name": "thtyrtyr",
     "email": "Bryce.Girardin@franklinsaber.org",
@@ -3346,9 +3522,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "greyson19": {
+    "points": 11,
     "username": "greyson19",
     "name": "Greyson19",
     "email": "Greyson.nisiewicz@franklinsabers.org",
@@ -3364,9 +3541,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "hhhhhhhhttttttttt": {
+    "points": 11,
     "username": "hhhhhhhhttttttttt",
     "name": "gbrdknml",
     "email": "Henry.Tillman@frankilinsabers.org",
@@ -3382,9 +3560,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "zach124352": {
+    "points": 13,
     "username": "zach124352",
     "name": "zach",
     "email": "zdzurawski@franklinsabers.org",
@@ -3400,9 +3579,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "yftguhiughc": {
+    "points": 11,
     "username": "yftguhiughc",
     "name": "zdxtrdthcfygvchfyuio",
     "email": "noahdmartin13@gmail.com",
@@ -3418,9 +3598,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "pebblees": {
+    "points": 11,
     "username": "pebblees",
     "name": "Pebbles",
     "email": "alex@example.com",
@@ -3436,9 +3617,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "loe": {
+    "points": 11,
     "username": "loe",
     "name": "lele",
     "email": "leo.misiak@icloud.com",
@@ -3454,9 +3636,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "aaron": {
+    "points": 12,
     "username": "aaron",
     "name": "aaron",
     "email": "Aaron.Yang@franklin.org",
@@ -3472,9 +3655,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "dthdtyetr": {
+    "points": 14,
     "username": "dthdtyetr",
     "name": "hghghghjhj",
     "email": "dylan.clement@franklinsabers.org",
@@ -3490,9 +3674,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "landonbob": {
+    "points": 11,
     "username": "landonbob",
     "name": "landonbob",
     "email": "Landon.morrow@franklinsabers.org",
@@ -3507,9 +3692,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "bob_the_banana": {
+    "points": 11,
     "username": "bob_the_banana",
     "name": "banana_bob",
     "email": "lincoln.przedpelski@franklinsabers.org",
@@ -3526,9 +3712,10 @@
     "snacksInventory": {},
     "penguinHappiness": 100,
     "penguinFeedCount": 1,
-    "points": 11
+    "isBanned": false
   },
   "lebronglazer": {
+    "points": 14,
     "username": "lebronglazer",
     "name": "willoweah",
     "email": "William.elliott@franklinsabers.org",
@@ -3545,9 +3732,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "hamzatosheisty": {
+    "points": 11,
     "username": "hamzatosheisty",
     "name": "hamza g",
     "email": "hamza.ghanam@franklinsabers.org",
@@ -3563,9 +3751,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "aaaaaaaaaaaaaa": {
+    "points": 16,
     "username": "aaaaaaaaaaaaaa",
     "name": "joel",
     "email": "landon.bleke@franklingtvagv.org",
@@ -3581,9 +3770,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "brewdawg1400": {
+    "points": 12,
     "username": "brewdawg1400",
     "name": "BrewDawg",
     "email": "Logan.Brewer@franklinsabers.org",
@@ -3599,9 +3789,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "keikei": {
+    "points": 11,
     "username": "keikei",
     "name": "KEIKEI",
     "email": "Keidon.Dunn@Sabers.franklin.org",
@@ -3617,9 +3808,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "dragon_lord": {
+    "points": 12,
     "username": "dragon_lord",
     "name": "Dragon_lord",
     "email": "Miles.bursak@franklinsabers.org",
@@ -3635,9 +3827,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "nicholas": {
+    "points": 11,
     "username": "nicholas",
     "name": "Nicholas",
     "email": "Nicholas.Echevarria@franklinsaber.org",
@@ -3653,9 +3846,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "tntboom": {
+    "points": 12,
     "username": "tntboom",
     "name": "tntboom",
     "email": "Thomas.Tayler@Franklinsabers.org",
@@ -3671,9 +3865,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "blues15": {
+    "points": 20,
     "username": "blues15",
     "name": "Blues",
     "email": "jose.gomez@franklinsabers.org",
@@ -3689,9 +3884,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 20
+    "isBanned": false
   },
   "jaydog120912": {
+    "points": 13,
     "username": "jaydog120912",
     "name": "Jaydog120912",
     "email": "jasonperlberg@gmail.com",
@@ -3707,9 +3903,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "spidyrick1": {
+    "points": 13,
     "username": "spidyrick1",
     "name": "MinaISkill",
     "email": "shaarav.roy@franklinsabers.org",
@@ -3725,9 +3922,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "jax12345": {
+    "points": 11,
     "username": "jax12345",
     "name": "HI",
     "email": "jax.steelers2112@gmail.com",
@@ -3743,9 +3941,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "jm1234": {
+    "points": 15,
     "username": "jm1234",
     "name": "Carter Caller",
     "email": "jdmorgan001@outlook.com",
@@ -3761,9 +3960,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "camfighter": {
+    "points": 13,
     "username": "camfighter",
     "name": "Cam",
     "email": "Cameronratajewski@franklinsabers.org",
@@ -3779,9 +3979,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "jeffery_epstein_67": {
+    "points": 12,
     "username": "jeffery_epstein_67",
     "name": "jeffery",
     "email": "mason.taylor@franklinSabers.org",
@@ -3797,9 +3998,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "funkyehh6767": {
+    "points": 11,
     "username": "funkyehh6767",
     "name": "young pebbrl",
     "email": "laneirwoods@frnklinsabers.org",
@@ -3814,9 +4016,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "jace123": {
+    "points": 22,
     "username": "jace123",
     "name": "Jace",
     "email": "jacethenumber1@outlook.com",
@@ -3832,9 +4035,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 22
+    "isBanned": false
   },
   "dedfe": {
+    "points": 11,
     "username": "dedfe",
     "name": "Tanman",
     "email": "Tanner.schultz@franklinsabers.org",
@@ -3850,9 +4054,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "lebronmickeymouse": {
+    "points": 11,
     "username": "lebronmickeymouse",
     "name": "johnnyboy",
     "email": "john.caccamo@franklinsabers.org",
@@ -3867,9 +4072,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "stellamaris_8193_11": {
+    "points": 11,
     "username": "stellamaris_8193_11",
     "name": "StellaMaris",
     "email": "maria.czaja@franklinsabers.org",
@@ -3886,9 +4092,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gamerses": {
+    "points": 12,
     "username": "gamerses",
     "name": "ELliot",
     "email": "elliot.wellen@franklinsabers.org",
@@ -3905,9 +4112,10 @@
     "snacksInventory": {},
     "penguinHappiness": 100,
     "penguinFeedCount": 4,
-    "points": 12
+    "isBanned": false
   },
   "alrek": {
+    "points": 11,
     "username": "alrek",
     "name": "Alrek Langowski",
     "email": "alrek.langowski@franklinsabers.org",
@@ -3922,9 +4130,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "kingbob23": {
+    "points": 11,
     "username": "kingbob23",
     "name": "BOB23",
     "email": "englishconnor23@gmail.com",
@@ -3940,9 +4149,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "frank": {
+    "points": 11,
     "username": "frank",
     "name": "frank",
     "email": "e.g.@exsample.com",
@@ -3958,9 +4168,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "haimonagame": {
+    "points": 11,
     "username": "haimonagame",
     "name": "That aucustic idiiot",
     "email": "mason.schram@franklinsabers.org",
@@ -3976,9 +4187,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "itzr3lix": {
+    "points": 12,
     "username": "itzr3lix",
     "name": "Pr1nc30FH3vean",
     "email": "avikshit.behera@franklinsabers.org",
@@ -3995,9 +4207,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "steiner": {
+    "points": 13,
     "username": "steiner",
     "name": "steiner",
     "email": "wyatt.stein@gmail.com",
@@ -4013,9 +4226,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "farhan": {
+    "points": 11,
     "username": "farhan",
     "name": "Farhan",
     "email": "farhan.sajeeth@gmail.com",
@@ -4031,9 +4245,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "aris64": {
+    "points": 11,
     "username": "aris64",
     "name": "aris",
     "email": "bestbuzzna@gmail.com",
@@ -4049,9 +4264,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "cla": {
+    "points": 12,
     "username": "cla",
     "name": "cla66",
     "email": "clay.maderich@icloud.com",
@@ -4067,9 +4283,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "gumbum": {
+    "points": 20,
     "username": "gumbum",
     "name": "Gumbumtravel-8",
     "email": "grayson.quinton@franklinsabers.org",
@@ -4132,9 +4349,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 20
+    "isBanned": false
   },
   "thatgreenguy19": {
+    "points": 10,
     "username": "thatgreenguy19",
     "name": "ELI",
     "email": "tree.trunk924@gmail.com",
@@ -4153,9 +4371,10 @@
     },
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 10
+    "isBanned": false
   },
   "gwoehvuioherg": {
+    "points": 12,
     "username": "gwoehvuioherg",
     "name": "werhwgwrh",
     "email": "john.caccamo@franklinsabers.org",
@@ -4171,9 +4390,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "max": {
+    "points": 16,
     "username": "max",
     "name": "Steph Curry",
     "email": "Max.Szentes@franklinsabers.org",
@@ -4191,9 +4411,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "saber": {
+    "points": 11,
     "username": "saber",
     "name": "SABER",
     "email": "callahan.bruce@franklinsabers.org",
@@ -4209,9 +4430,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gamehunters0": {
+    "points": 11,
     "username": "gamehunters0",
     "name": "Jaxon",
     "email": "Jaxon.garcia@franklinsabers.org",
@@ -4227,9 +4449,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "nolan45": {
+    "points": 11,
     "username": "nolan45",
     "name": "Nolan45",
     "email": "eituhewieiuht@gmail.com",
@@ -4245,9 +4468,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gamertag": {
+    "points": 11,
     "username": "gamertag",
     "name": "declan",
     "email": "Declan.Harrison@franklinsabers.org",
@@ -4263,9 +4487,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "bober": {
+    "points": 11,
     "username": "bober",
     "name": "BOB",
     "email": "clayton.licaugifford@franklinsabers.org",
@@ -4281,9 +4506,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "slasvy__": {
+    "points": 0,
     "username": "slasvy__",
     "name": "SlaSvy__",
     "email": "ndwzoo100@gmail.com",
@@ -4298,9 +4524,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "shedding": {
+    "points": 12,
     "username": "shedding",
     "name": "Shedding",
     "email": "nikolas.papanastasiou@franklinsabers.org",
@@ -4316,9 +4543,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "kaydenissigma": {
+    "points": 17,
     "username": "kaydenissigma",
     "name": "kaydenissigma",
     "email": "kayden.jaitly@franklinsabers.org",
@@ -4334,9 +4562,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 17
+    "isBanned": false
   },
   "probablycannot": {
+    "points": 13,
     "username": "probablycannot",
     "name": "John jaeger",
     "email": "Yes530713@gmail.com",
@@ -4352,9 +4581,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "larry67": {
+    "points": 11,
     "username": "larry67",
     "name": "Larry",
     "email": "weston.dechiara@franklinsabers.org",
@@ -4370,9 +4600,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gamerboy": {
+    "points": 14,
     "username": "gamerboy",
     "name": "Gamerkidlol",
     "email": "Juju.ivy@gmail.com",
@@ -4388,9 +4619,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "kettledagoat": {
+    "points": 12,
     "username": "kettledagoat",
     "name": "kettle",
     "email": "kennyn.schneider@franklinsabers.org",
@@ -4405,9 +4637,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "omar": {
+    "points": 11,
     "username": "omar",
     "name": "blep",
     "email": "omar.mhanna@franklinsabers.org",
@@ -4423,9 +4656,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "tristan": {
+    "points": 12,
     "username": "tristan",
     "name": "tristan",
     "email": "tristan.hentz@franklinsabers.org",
@@ -4441,9 +4675,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "jaylathegoat22": {
+    "points": 13,
     "username": "jaylathegoat22",
     "name": "JaylaTheGoat22",
     "email": "Jayla.Moore@franklinsabers.org",
@@ -4459,9 +4694,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "lukiepookie23": {
+    "points": 12,
     "username": "lukiepookie23",
     "name": "Lukiepookie23",
     "email": "lucas.szentes@franklinsabers.org",
@@ -4477,9 +4713,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "slammersahib": {
+    "points": 11,
     "username": "slammersahib",
     "name": "SlammerSahib",
     "email": "Sahib.Singh@franklinsabers.org",
@@ -4495,9 +4732,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "baseball7": {
+    "points": 13,
     "username": "baseball7",
     "name": "Ryan",
     "email": "ryan.schulz@franklinsabers.org",
@@ -4513,9 +4751,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "luca": {
+    "points": 2,
     "username": "luca",
     "name": "Luca",
     "email": "luca.serio@franklinsabers.org",
@@ -4541,9 +4780,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 2
+    "isBanned": false
   },
   "dully8": {
+    "points": 16,
     "username": "dully8",
     "name": "dully8",
     "email": "dully@gmail.com",
@@ -4559,9 +4799,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "cyndaquilfan64": {
+    "points": 6,
     "username": "cyndaquilfan64",
     "name": "Cyndaquilfan64",
     "email": "oliver.haynes@franklnisabers.org",
@@ -4587,9 +4828,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 6
+    "isBanned": false
   },
   "aaryash2014": {
+    "points": 26,
     "username": "aaryash2014",
     "name": "aaryash",
     "email": "aaryashworld@gmail.com",
@@ -4605,9 +4847,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 26
+    "isBanned": false
   },
   "johnnyboy": {
+    "points": 11,
     "username": "johnnyboy",
     "name": "johnnyboy",
     "email": "john.caccamo@franklinsabers.org",
@@ -4623,9 +4866,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "eeeesock": {
+    "points": 18,
     "username": "eeeesock",
     "name": "eeeesock",
     "email": "evan.sockrider@franklinsabers.org",
@@ -4641,9 +4885,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 18
+    "isBanned": false
   },
   "evangamer9000": {
+    "points": 14,
     "username": "evangamer9000",
     "name": "john",
     "email": "youtube@gmail.com",
@@ -4659,9 +4904,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "pream22": {
+    "points": 13,
     "username": "pream22",
     "name": "pream",
     "email": "yazin.alsamaraai@franklinsabers.org",
@@ -4677,9 +4923,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "noahdiazho": {
+    "points": 12,
     "username": "noahdiazho",
     "name": "Noahsiggmaboy",
     "email": "Noah.Doaz@franklinsabers.orh",
@@ -4694,9 +4941,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "test_pass_2475": {
+    "points": 12,
     "username": "test_pass_2475",
     "name": "Single-Use Test Pass #2475",
     "email": "test_2475@gameland.test",
@@ -4715,9 +4963,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "test_pass_7349": {
+    "points": 14,
     "username": "test_pass_7349",
     "name": "Single-Use Test Pass #7349",
     "email": "test_7349@gameland.test",
@@ -4736,9 +4985,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "jaxon": {
+    "points": 11,
     "username": "jaxon",
     "name": "jaxon",
     "email": "jaxon.palmer@franklin.org",
@@ -4753,9 +5003,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "test_pass_4966": {
+    "points": 11,
     "username": "test_pass_4966",
     "name": "Single-Use Test Pass #4966",
     "email": "test_4966@gameland.test",
@@ -4774,9 +5025,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "test_pass_3515": {
+    "points": 11,
     "username": "test_pass_3515",
     "name": "Single-Use Test Pass #3515",
     "email": "test_3515@gameland.test",
@@ -4795,9 +5047,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "maevez": {
+    "points": 11,
     "username": "maevez",
     "name": "maeve",
     "email": "maeve.zimmerman@franklinsabers.org",
@@ -4813,9 +5066,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "leo": {
+    "points": 110,
     "username": "leo",
     "name": "Leo",
     "email": "leo.misiak@franklinsabers.org",
@@ -4830,9 +5084,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 110
+    "isBanned": false
   },
   "jared": {
+    "points": 12,
     "username": "jared",
     "name": "jawed",
     "email": "jared.neumann@franklinsabers.org",
@@ -4848,9 +5103,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "williamwolter": {
+    "points": 12,
     "username": "williamwolter",
     "name": "William",
     "email": "William.wolter@franklinsabers.org",
@@ -4866,9 +5122,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "raisin": {
+    "points": 11,
     "username": "raisin",
     "name": "Rian/Raisin",
     "email": "rian.pattnayak@franklinsabers.org",
@@ -4884,9 +5141,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "test_pass_7462": {
+    "points": 0,
     "username": "test_pass_7462",
     "name": "Single-Use Test Pass #7462",
     "email": "test_7462@gameland.test",
@@ -4903,9 +5161,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "dollars": {
+    "points": 11,
     "username": "dollars",
     "name": "6767",
     "email": "Cal.Gertz@gmail.com",
@@ -4921,9 +5180,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "stuessman": {
+    "points": 13,
     "username": "stuessman",
     "name": "stuessman",
     "email": "Jackson.stuessi@franklinsabers.org",
@@ -4939,9 +5199,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "sabers4875": {
+    "points": 11,
     "username": "sabers4875",
     "name": "abel",
     "email": "abel.widmer@franklinsabers.org",
@@ -4957,9 +5218,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "matthew": {
+    "points": 12,
     "username": "matthew",
     "name": "matthew",
     "email": "maxiscool@gmail.com",
@@ -4974,9 +5236,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "heyyyy1232": {
+    "points": 12,
     "username": "heyyyy1232",
     "name": "67676767676767",
     "email": "chloe.leick@franklinsabers.org",
@@ -4991,9 +5254,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "rayray24": {
+    "points": 12,
     "username": "rayray24",
     "name": "Raylan",
     "email": "raylan.guzmanrivera@franklinsabers.org",
@@ -5008,9 +5272,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "78_hotspur": {
+    "points": 11,
     "username": "78_hotspur",
     "name": "Jivan",
     "email": "jivan.mikaelian@gmail.ogr",
@@ -5025,9 +5290,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "tubers93": {
+    "points": 0,
     "username": "tubers93",
     "name": "jay",
     "email": "jayden.dennis@franklinsabers.org",
@@ -5042,9 +5308,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "demevon": {
+    "points": 16,
     "username": "demevon",
     "name": "DemeVon",
     "email": "Damian.feinauer@franklinsabers.org",
@@ -5060,9 +5327,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 16
+    "isBanned": false
   },
   "holaa": {
+    "points": 13,
     "username": "holaa",
     "name": "laiyahscute",
     "email": "Olivia.brody@franklinsabers.org",
@@ -5079,9 +5347,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "vip_member_1777": {
+    "points": 0,
     "username": "vip_member_1777",
     "name": "VIP Gold Player #1777",
     "email": "vip_1777@gameland.vip",
@@ -5098,9 +5367,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "si1": {
+    "points": 13,
     "username": "si1",
     "name": "si",
     "email": "simon.muench@franklinsabers.org",
@@ -5116,9 +5386,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "ljvm": {
+    "points": 0,
     "username": "ljvm",
     "name": "ljvm",
     "email": "landon.vandermoen@franklinsabers.org",
@@ -5133,9 +5404,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "laiyahscute": {
+    "points": 11,
     "username": "laiyahscute",
     "name": "oliviaaa",
     "email": "Olivia.brody@franklinsabers.org",
@@ -5151,9 +5423,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "lingamer90": {
+    "points": 11,
     "username": "lingamer90",
     "name": "lin",
     "email": "92837465@gamil.com",
@@ -5168,9 +5441,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "ronnoc": {
+    "points": 12,
     "username": "ronnoc",
     "name": "connor",
     "email": "englishcconnor23@gmail.com",
@@ -5186,9 +5460,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "monchi": {
+    "points": 12,
     "username": "monchi",
     "name": "Etthan",
     "email": "Ethan@gmail.com",
@@ -5204,9 +5479,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "ohio": {
+    "points": 14,
     "username": "ohio",
     "name": "pax",
     "email": "paxtonwasilewski@franklinsabers.org",
@@ -5222,9 +5498,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "jeff": {
+    "points": 11,
     "username": "jeff",
     "name": "jeff",
     "email": "nolan.heintz@franklinsabers.org",
@@ -5239,9 +5516,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "rapid": {
+    "points": 15,
     "username": "rapid",
     "name": "rapidplay",
     "email": "sggasj33324@gmail.com",
@@ -5257,9 +5535,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 15
+    "isBanned": false
   },
   "h9knight1": {
+    "points": 12,
     "username": "h9knight1",
     "name": "H9Knight1",
     "email": "haroon.mustafa@franklinsabers.org",
@@ -5275,9 +5554,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "oogabooga": {
+    "points": 11,
     "username": "oogabooga",
     "name": "MILO JACKSON",
     "email": "eleanor.johnsen@franklinsabers.org",
@@ -5293,9 +5573,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "helpmeahhh": {
+    "points": 13,
     "username": "helpmeahhh",
     "name": "homigomi",
     "email": "logan.gradall@franklinsabers.org",
@@ -5311,9 +5592,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "t1d": {
+    "points": 12,
     "username": "t1d",
     "name": "Jaxson medved",
     "email": "jaxson.medved@franklinsabers.org",
@@ -5329,9 +5611,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "bob_is_tough": {
+    "points": 11,
     "username": "bob_is_tough",
     "name": "bob_is_tough",
     "email": "everett.dubinski@gimail.com",
@@ -5347,9 +5630,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "6767chezzzzzzzzzzzzzzzzzzzzzzzz": {
+    "points": 11,
     "username": "6767chezzzzzzzzzzzzzzzzzzzzzzzz",
     "name": "CHEZZZZZZZZZZZZZZZZZZZ",
     "email": "shahzeb.shaik@franklinsabers.org",
@@ -5365,9 +5649,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "gogo": {
+    "points": 11,
     "username": "gogo",
     "name": "diuqwubd",
     "email": "parker.johnson@franklinsabers.org",
@@ -5383,9 +5668,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "finny": {
+    "points": 14,
     "username": "finny",
     "name": "Niko",
     "email": "nikolas.mayr@franklinsabers.com",
@@ -5401,9 +5687,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "wistlingbird": {
+    "points": 11,
     "username": "wistlingbird",
     "name": "energy",
     "email": "Daniel.law@franklinsabers.org",
@@ -5418,9 +5705,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "huxley": {
+    "points": 11,
     "username": "huxley",
     "name": "Pickle12",
     "email": "huxley.dickinson41@gmail.com",
@@ -5435,9 +5723,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "jbappesuper": {
+    "points": 19,
     "username": "jbappesuper",
     "name": "Jbappe",
     "email": "Jaxon.martin@franklinsabers.org",
@@ -5453,9 +5742,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 19
+    "isBanned": false
   },
   "isdfnsdf": {
+    "points": 11,
     "username": "isdfnsdf",
     "name": "Ibuynnu",
     "email": "btgb565vt6g@gmail.com",
@@ -5470,9 +5760,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "asdasd": {
+    "points": 14,
     "username": "asdasd",
     "name": "aisudfuhdasd",
     "email": "iaushdaisud@gmail.com",
@@ -5487,9 +5778,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "urmommasagirl": {
+    "points": 11,
     "username": "urmommasagirl",
     "name": "UrDaddy",
     "email": "rjp1029@icloud.com",
@@ -5504,9 +5796,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "jjcubanricoolkani": {
+    "points": 11,
     "username": "jjcubanricoolkani",
     "name": "hi",
     "email": "Ivaan.bathini@gmail.com",
@@ -5521,9 +5814,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "milamoney": {
+    "points": 11,
     "username": "milamoney",
     "name": "Mila",
     "email": "Mila.Deacon@franklinsabers.org",
@@ -5539,9 +5833,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "behuasxb": {
+    "points": 14,
     "username": "behuasxb",
     "name": "ssca",
     "email": "brady.rudelich@franklinsabers.org",
@@ -5556,9 +5851,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "ttt2": {
+    "points": 14,
     "username": "ttt2",
     "name": "Michael",
     "email": "michaelkriofske2222222222@gmail.com",
@@ -5574,9 +5870,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   },
   "hii": {
+    "points": 13,
     "username": "hii",
     "name": "HIi",
     "email": "leonardo.sanchezmancillas@franklinsabers.org",
@@ -5591,9 +5888,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 13
+    "isBanned": false
   },
   "aaaa": {
+    "points": 11,
     "username": "aaaa",
     "name": "AYaan",
     "email": "sraaasa@gmail.com",
@@ -5608,9 +5906,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "aasudigd": {
+    "points": 0,
     "username": "aasudigd",
     "name": "ohsiasf",
     "email": "agdakssdg@gmail.com",
@@ -5625,9 +5924,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 0
+    "isBanned": false
   },
   "prince_amir58": {
+    "points": 11,
     "username": "prince_amir58",
     "name": "prince_amir58",
     "email": "amir.almaghrabi@franklinsabers.org",
@@ -5642,9 +5942,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "djy": {
+    "points": 17,
     "username": "djy",
     "name": "djy",
     "email": "hamza.taleb@franklinsabers.org",
@@ -5660,9 +5961,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 17
+    "isBanned": false
   },
   "oli": {
+    "points": 11,
     "username": "oli",
     "name": "oli",
     "email": "oliver.cass@franklinsabers.org",
@@ -5677,9 +5979,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "hendrix": {
+    "points": 12,
     "username": "hendrix",
     "name": "hebb",
     "email": "hendrix.maher8571@icloud.com",
@@ -5694,9 +5997,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "connor": {
+    "points": 12,
     "username": "connor",
     "name": "CONNOR",
     "email": "englishconnor23@gmail.com",
@@ -5711,9 +6015,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "cheese": {
+    "points": 11,
     "username": "cheese",
     "name": "christian",
     "email": "christian.rankel@franklinSabers.org",
@@ -5728,9 +6033,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "oliverphillips": {
+    "points": 11,
     "username": "oliverphillips",
     "name": "penguin",
     "email": "oliver.phillips@franklinsabers.org",
@@ -5745,9 +6051,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "griffin": {
+    "points": 12,
     "username": "griffin",
     "name": "Griffin",
     "email": "griffin.winters@franklinsabers.org",
@@ -5762,9 +6069,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "qawsedrftgyhujk": {
+    "points": 11,
     "username": "qawsedrftgyhujk",
     "name": "asdfrtgyui",
     "email": "Henry.tillman@franklinsabers.org",
@@ -5779,9 +6087,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "xavier": {
+    "points": 12,
     "username": "xavier",
     "name": "stinkeytime",
     "email": "xavier.strand@franklinsaber.org",
@@ -5796,9 +6105,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 12
+    "isBanned": false
   },
   "bryce19": {
+    "points": 11,
     "username": "bryce19",
     "name": "Bryce19",
     "email": "Bryce.Paulsen@franklinsabers.org",
@@ -5813,9 +6123,10 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 11
+    "isBanned": false
   },
   "bubble_boy_2": {
+    "points": 14,
     "username": "bubble_boy_2",
     "name": "Bubble_Boy_2",
     "email": "evan.mcarthur@franklinsabers.org",
@@ -5830,6 +6141,6 @@
     "snacksInventory": {},
     "penguinHappiness": 85,
     "penguinFeedCount": 0,
-    "points": 14
+    "isBanned": false
   }
 }

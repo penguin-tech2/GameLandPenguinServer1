@@ -40,12 +40,17 @@ function getConfiguredOrigins(): string[] {
   return Array.from(new Set(list));
 }
 
-function isOriginAllowed(origin: string | undefined, reqHost?: string): boolean {
+function isOriginAllowed(origin: string | undefined, reqHost?: string | string[]): boolean {
   if (!origin) return true; // Same-origin / non-browser request (curl, server health checks)
   const normalized = origin.trim().replace(/\/$/, '');
+  const hostCandidate = Array.isArray(reqHost) ? reqHost[0] : reqHost;
+  const hostNames = (hostCandidate || '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
   try {
     const parsed = new URL(normalized);
-    if (reqHost && parsed.host.toLowerCase() === reqHost.toLowerCase()) {
+    if (hostNames.includes(parsed.host.toLowerCase())) {
       return true;
     }
     if (
@@ -223,19 +228,17 @@ app.set('trust proxy', 1);
 const httpServer = http.createServer(app);
 const io = new SocketIOServer(httpServer, {
   cors: {
-    origin: (origin, callback) => {
-      if (isOriginAllowed(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Origin not allowed by CORS'));
-      }
+    origin: (_origin, callback) => {
+      // Final origin validation is enforced strictly in allowRequest using host + x-forwarded-host + allowlist
+      callback(null, true);
     },
     methods: ['GET', 'POST', 'DELETE'],
     credentials: true,
   },
   allowRequest: (req, callback) => {
     const origin = req.headers.origin;
-    const allowed = isOriginAllowed(origin, req.headers.host);
+    const hosts = [req.headers['x-forwarded-host'], req.headers.host].filter(Boolean).join(',');
+    const allowed = isOriginAllowed(origin, hosts);
     callback(allowed ? null : 'Origin not allowed', allowed);
   },
 });
@@ -529,15 +532,15 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '2mb' }));
 
 // Strict CORS allowlist
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  const host = req.headers.host;
+  const hosts = [req.headers['x-forwarded-host'], req.headers.host].filter(Boolean).join(',');
 
   if (origin) {
-    if (!isOriginAllowed(origin, host)) {
+    if (!isOriginAllowed(origin, hosts)) {
       if (req.path.startsWith('/api')) {
         return res.status(403).json({ success: false, error: 'CORS origin denied' });
       }
@@ -559,7 +562,7 @@ app.use((req, res, next) => {
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: 2500,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Too many requests, please slow down.' },

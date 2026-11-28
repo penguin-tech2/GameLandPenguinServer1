@@ -53,6 +53,10 @@ import {
   Timer,
   UserX,
   Radio,
+  Wifi,
+  WifiOff,
+  KeyRound,
+  AlertCircle,
 } from 'lucide-react';
 import { Game, CategoryType } from '../types';
 import {
@@ -126,6 +130,7 @@ import {
   saveUsers,
   banUserAccount,
   unbanUserAccount,
+  loginAccountAsync,
 } from '../utils/auth';
 import {
   resetAllLeaderboardsToZero,
@@ -135,6 +140,8 @@ import {
   OnlineUserInfo,
   getSocketOnlineUsersList,
   fetchOnlineUsersFromServer,
+  getRealtimeSyncStatus,
+  RealtimeSyncStatus,
 } from '../utils/socketClient';
 
 interface AdminControlModalProps {
@@ -249,6 +256,13 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
 
   // VIP Pending Orders Queue state
   const [pendingVipOrders, setPendingVipOrders] = useState<{ username: string; name?: string; email?: string; pending: any }[]>([]);
+
+  // Live Realtime Sync Status & Inline Reconnect state
+  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeSyncStatus>(() => getRealtimeSyncStatus());
+  const [adminReconnectPass, setAdminReconnectPass] = useState('');
+  const [adminReconnectLoading, setAdminReconnectLoading] = useState(false);
+  const [adminReconnectError, setAdminReconnectError] = useState<string | null>(null);
+  const [isSyncingNow, setIsSyncingNow] = useState(false);
 
   // Load Data
   const refreshData = () => {
@@ -706,6 +720,7 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      setRealtimeStatus(getRealtimeSyncStatus());
       syncUsersWithServer().then(() => refreshData());
       fetchOnlineUsersFromServer().then((list) => {
         if (list) setOnlineUsersList(list);
@@ -718,20 +733,33 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
           setOnlineUsersList(customEvent.detail);
         }
       };
+      const handleRealtimeStatusUpdate = (e: Event) => {
+        const customEvent = e as CustomEvent<RealtimeSyncStatus>;
+        if (customEvent.detail) {
+          setRealtimeStatus(customEvent.detail);
+          if (customEvent.detail.hasToken) {
+            setAdminReconnectPass('');
+            setAdminReconnectError(null);
+          }
+        }
+      };
       window.addEventListener('gameland_users_updated', handleUserUpdate);
       window.addEventListener('gameland_online_users_list_update', handleOnlineUsersUpdate);
+      window.addEventListener('gameland_realtime_status_update', handleRealtimeStatusUpdate);
 
-      // Auto-poll the server every 3.5 seconds to guarantee all newly registered and online users appear live
+      // Fallback poll every 8 seconds when live token is active (Socket.IO already pushes live registrations)
       const pollInterval = setInterval(() => {
+        if (!getRealtimeSyncStatus().hasToken) return;
         syncUsersWithServer().then(() => refreshData());
         fetchOnlineUsersFromServer().then((list) => {
           if (list) setOnlineUsersList(list);
         });
-      }, 3500);
+      }, 8000);
 
       return () => {
         window.removeEventListener('gameland_users_updated', handleUserUpdate);
         window.removeEventListener('gameland_online_users_list_update', handleOnlineUsersUpdate);
+        window.removeEventListener('gameland_realtime_status_update', handleRealtimeStatusUpdate);
         clearInterval(pollInterval);
       };
     }
@@ -745,6 +773,34 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
       });
     }
   }, [isOpen, activeTab]);
+
+  const handleManualSyncNow = async () => {
+    if (isSyncingNow) return;
+    setIsSyncingNow(true);
+    await syncUsersWithServer();
+    const online = await fetchOnlineUsersFromServer();
+    if (online) setOnlineUsersList(online);
+    refreshData();
+    setIsSyncingNow(false);
+  };
+
+  const handleAdminReconnect = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sessionUser || !adminReconnectPass.trim() || adminReconnectLoading) return;
+    setAdminReconnectLoading(true);
+    setAdminReconnectError(null);
+
+    const res = await loginAccountAsync(sessionUser.username, adminReconnectPass);
+    setAdminReconnectLoading(false);
+
+    if (res.success) {
+      setAdminReconnectPass('');
+      setAdminReconnectError(null);
+      await handleManualSyncNow();
+    } else {
+      setAdminReconnectError(res.error || 'Reconnect failed. Check your password.');
+    }
+  };
 
   const sessionUser = getCurrentSessionUser();
   const isActualAdmin = !!(sessionUser?.isAdmin || sessionUser?.username.toLowerCase() === 'pebblesthepenguinishaany83');
@@ -1168,6 +1224,115 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-950/60 space-y-6">
+          {/* Live Sync & Connection Diagnostics Bar */}
+          <div
+            className={`p-3.5 rounded-2xl border space-y-3 ${
+              !realtimeStatus.hasToken
+                ? 'bg-amber-500/10 border-amber-500/40'
+                : realtimeStatus.lastSyncError || realtimeStatus.socketError
+                ? 'bg-red-500/10 border-red-500/40'
+                : 'bg-slate-900/90 border-slate-800'
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {!realtimeStatus.hasToken ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-black">
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>Reconnect Required</span>
+                  </span>
+                ) : realtimeStatus.socketConnected ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-extrabold">
+                    <Wifi className="w-3.5 h-3.5" />
+                    <span>Live Socket Connected</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-extrabold">
+                    <WifiOff className="w-3.5 h-3.5" />
+                    <span>Socket Reconnecting...</span>
+                  </span>
+                )}
+
+                <span className="text-[11px] text-slate-400 font-mono truncate max-w-[260px]" title={realtimeStatus.backendUrl}>
+                  {realtimeStatus.backendUrl || 'Same Origin'}
+                </span>
+
+                <span className="text-[11px] text-slate-500 tabular-nums">
+                  {realtimeStatus.lastSyncAt
+                    ? `Last synced ${new Date(realtimeStatus.lastSyncAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                      })}`
+                    : 'Not synced yet this session'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleManualSyncNow}
+                disabled={isSyncingNow || !realtimeStatus.hasToken}
+                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center gap-1.5 transition-all self-start sm:self-auto"
+                id="admin-live-sync-now-btn"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />
+                <span>{isSyncingNow ? 'Syncing...' : 'Sync Now'}</span>
+              </button>
+            </div>
+
+            {!realtimeStatus.hasToken && (
+              <div className="pt-2 border-t border-amber-500/20 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                <div className="text-xs text-amber-200">
+                  <span className="font-bold">Live server sync paused after page refresh.</span>{' '}
+                  <span className="text-amber-100/80">
+                    Enter your admin password to restore live registrations & online users monitoring.
+                  </span>
+                  {adminReconnectError && (
+                    <div className="mt-1 text-[11px] text-red-300 font-semibold flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{adminReconnectError}</span>
+                    </div>
+                  )}
+                </div>
+                <form onSubmit={handleAdminReconnect} className="flex items-center gap-2 shrink-0">
+                  <input
+                    type="password"
+                    value={adminReconnectPass}
+                    onChange={(e) => setAdminReconnectPass(e.target.value)}
+                    placeholder="Admin password..."
+                    className="bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                    required
+                  />
+                  <button
+                    type="submit"
+                    disabled={adminReconnectLoading || !adminReconnectPass.trim()}
+                    className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-black text-xs transition-all"
+                  >
+                    {adminReconnectLoading ? 'Connecting...' : 'Reconnect'}
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {(realtimeStatus.lastSyncError || realtimeStatus.socketError) && (
+              <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-500/30 text-xs text-red-200 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  {realtimeStatus.lastSyncError && (
+                    <div>
+                      <strong className="text-red-300">Sync Error:</strong> {realtimeStatus.lastSyncError}
+                    </div>
+                  )}
+                  {realtimeStatus.socketError && (
+                    <div>
+                      <strong className="text-red-300">Socket Error:</strong> {realtimeStatus.socketError}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* TAB 1: OVERVIEW & ANNOUNCEMENTS */}
           {activeTab === 'overview' && (
             <div className="space-y-6 animate-in fade-in duration-200">

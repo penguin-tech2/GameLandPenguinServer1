@@ -15,6 +15,7 @@ import {
   toggleAdminRoleOnServer,
   banUserOnServer,
   unbanUserOnServer,
+  fetchServerUsersSync,
 } from './socketClient';
 import {
   encryptPassword,
@@ -330,7 +331,12 @@ export function saveUsers(users: Record<string, StoredUserRecord>) {
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: users }));
-      if (getAuthToken()) {
+      const activeSession = getCurrentSessionUser();
+      const isAdminSession = !!(
+        activeSession?.isAdmin ||
+        activeSession?.username?.toLowerCase() === ADMIN_USERNAME.toLowerCase()
+      );
+      if (getAuthToken() && isAdminSession) {
         emitSocketUsersSync(users);
       }
     }
@@ -340,35 +346,9 @@ export function saveUsers(users: Record<string, StoredUserRecord>) {
 }
 
 export async function syncUsersWithServer(): Promise<Record<string, StoredUserRecord>> {
-  if (!getAuthToken()) {
-    return getStoredUsers();
-  }
-  const backend = getEffectiveBackendUrl();
-  try {
-    const res = await fetch(`${backend}/api/users`, {
-      headers: getAuthHeaders(),
-    });
-    if (res.ok) {
-      const serverUsers = await res.json();
-      if (serverUsers && typeof serverUsers === 'object') {
-        const localUsers = getStoredUsers();
-        const merged: Record<string, StoredUserRecord> = { ...localUsers };
-        Object.entries(serverUsers).forEach(([key, sUser]) => {
-          const lowerKey = key.toLowerCase();
-          if (sUser && typeof sUser === 'object') {
-            merged[lowerKey] = {
-              ...(merged[lowerKey] || {}),
-              ...(sUser as StoredUserRecord),
-            };
-          }
-        });
-        localStorage.setItem(USERS_KEY, JSON.stringify(merged));
-        window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: merged }));
-        return merged;
-      }
-    }
-  } catch {
-    // Network fallback
+  const synced = await fetchServerUsersSync();
+  if (synced) {
+    return synced as Record<string, StoredUserRecord>;
   }
   return getStoredUsers();
 }
@@ -476,13 +456,12 @@ export async function registerAccountAsync(
     return { success: true, user: newUser };
   }
 
-  // If server explicitly rejected duplicate / validation, return its error without silent override
-  if (serverRes.status && serverRes.status >= 400 && serverRes.status < 500) {
-    return { success: false, error: serverRes.error || 'Registration failed.' };
-  }
-
-  // Offline fallback when server is unreachable
-  return registerAccount(usernameInput, passwordInput, nameInput, emailInput, adoptSession);
+  return {
+    success: false,
+    error:
+      serverRes.error ||
+      'Unable to reach the GameLand server to create your account. Please check your connection and try again.',
+  };
 }
 
 export function registerAccount(
@@ -646,53 +625,67 @@ export async function loginAccountAsync(
     return { success: false, error: 'Please enter both username and password.' };
   }
 
-  try {
-    const backend = getEffectiveBackendUrl();
-    if (backend) {
-      const res = await fetch(`${backend}/api/users/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await res.json();
-
-      if (res.ok && data.success && data.user && data.token) {
-        setAuthToken(data.token);
-        const key = username.toLowerCase();
-        const users = getStoredUsers();
-        users[key] = {
-          ...(users[key] || {}),
-          ...data.user,
-          passwordHash: '',
-        };
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: users }));
-
-        const signedInUser: UserAccount = {
-          ...data.user,
-          loginStreak: data.user.loginStreak || 1,
-          hasPenguinBadge: data.user.hasPenguinBadge || (data.user.loginStreak ? data.user.loginStreak >= 2 : false),
-          mysteryGifts: data.user.mysteryGifts || [],
-          snacksInventory: data.user.snacksInventory || {},
-          penguinHappiness: data.user.penguinHappiness ?? 85,
-          penguinFeedCount: data.user.penguinFeedCount ?? 0,
-          points: data.user.points ?? 10,
-        };
-        setCurrentSessionUser(signedInUser);
-        saveToMyAccounts(signedInUser);
-        return { success: true, user: signedInUser };
-      }
-
-      return {
-        success: false,
-        error: data?.error || 'Invalid username or password.',
-      };
-    }
-  } catch {
-    // Offline fallback only when server is unreachable
+  const backend = getEffectiveBackendUrl();
+  if (!backend) {
+    return { success: false, error: 'GameLand server URL is not configured.' };
   }
 
-  return loginAccount(usernameInput, passwordInput);
+  try {
+    const res = await fetch(`${backend}/api/users/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const text = await res.text();
+    let data: any = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = {
+          success: false,
+          error: `Server returned an unexpected response (HTTP ${res.status}).`,
+        };
+      }
+    }
+
+    if (res.ok && data?.success && data?.user && data?.token) {
+      setAuthToken(data.token);
+      const key = username.toLowerCase();
+      const users = getStoredUsers();
+      users[key] = {
+        ...(users[key] || {}),
+        ...data.user,
+        passwordHash: '',
+      };
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: users }));
+
+      const signedInUser: UserAccount = {
+        ...data.user,
+        loginStreak: data.user.loginStreak || 1,
+        hasPenguinBadge: data.user.hasPenguinBadge || (data.user.loginStreak ? data.user.loginStreak >= 2 : false),
+        mysteryGifts: data.user.mysteryGifts || [],
+        snacksInventory: data.user.snacksInventory || {},
+        penguinHappiness: data.user.penguinHappiness ?? 85,
+        penguinFeedCount: data.user.penguinFeedCount ?? 0,
+        points: data.user.points ?? 10,
+      };
+      setCurrentSessionUser(signedInUser);
+      saveToMyAccounts(signedInUser);
+      return { success: true, user: signedInUser };
+    }
+
+    return {
+      success: false,
+      error: data?.error || `Sign-in failed (HTTP ${res.status}).`,
+    };
+  } catch {
+    return {
+      success: false,
+      error: 'Unable to reach the GameLand server. Please check your connection and try again.',
+    };
+  }
 }
 
 export function logoutAccount() {
@@ -1052,7 +1045,10 @@ export async function claimOneTimeTestAccountAsync(): Promise<{ success: boolean
     return { success: true, user: serverRes.user };
   }
 
-  return claimOneTimeTestAccount();
+  return {
+    success: false,
+    error: serverRes.error || 'Unable to reach the GameLand server to claim a test pass.',
+  };
 }
 
 export function claimOneTimeTestAccount(): { success: boolean; error?: string; user?: UserAccount } {

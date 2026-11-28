@@ -40,8 +40,13 @@ import {
   UserAccount,
   awardGamePoints,
   syncUsersWithServer,
+  loginAccountAsync,
 } from './utils/auth';
-import { emitSocketUserActivity } from './utils/socketClient';
+import {
+  emitSocketUserActivity,
+  getRealtimeSyncStatus,
+  RealtimeSyncStatus,
+} from './utils/socketClient';
 import { recordFavoritesChange, evaluateTrophies } from './utils/trophies';
 import { PenguinMascot } from './components/PenguinMascot';
 import { SnowfallEffect } from './components/SnowfallEffect';
@@ -56,6 +61,9 @@ import {
   Snowflake,
   ShieldCheck,
   X,
+  RefreshCw,
+  KeyRound,
+  AlertCircle,
 } from 'lucide-react';
 
 export default function App() {
@@ -77,16 +85,21 @@ export default function App() {
   const [isVipLoungeOpen, setIsVipLoungeOpen] = useState(false);
   const [snowPartyActive, setSnowPartyActive] = useState(false);
   const [banNotice, setBanNotice] = useState<string | null>(null);
+  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeSyncStatus>(() => getRealtimeSyncStatus());
+  const [reconnectPassword, setReconnectPassword] = useState('');
+  const [reconnectLoading, setReconnectLoading] = useState(false);
+  const [reconnectError, setReconnectError] = useState<string | null>(null);
+  const [reconnectDismissed, setReconnectDismissed] = useState(false);
 
   useEffect(() => {
     syncUsersWithServer();
-  }, [currentUser]);
+  }, [currentUser, realtimeStatus.hasToken]);
 
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && realtimeStatus.hasToken) {
       emitSocketUserActivity(selectedGame ? selectedGame.title : null);
     }
-  }, [selectedGame, currentUser]);
+  }, [selectedGame, currentUser, realtimeStatus.hasToken]);
   const [pointsBanner, setPointsBanner] = useState<{ earned: number; total: number; multiplier: number; title: string } | null>(null);
   const [isDisguiseActive, setIsDisguiseActive] = useState(false);
   const [vipLockedModalData, setVipLockedModalData] = useState<{
@@ -197,10 +210,23 @@ export default function App() {
       );
     };
 
+    const handleRealtimeStatusUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<RealtimeSyncStatus>;
+      if (customEvent.detail) {
+        setRealtimeStatus(customEvent.detail);
+        if (customEvent.detail.hasToken) {
+          setReconnectPassword('');
+          setReconnectError(null);
+          setReconnectDismissed(false);
+        }
+      }
+    };
+
     window.addEventListener('gameland_session_coins_updated', handleSessionCoinsUpdated);
     window.addEventListener('gameland_session_vip_updated', handleSessionVipUpdated);
     window.addEventListener('gameland_mass_coins_granted', handleMassCoinsGranted);
     window.addEventListener('gameland_session_banned', handleSessionBanned);
+    window.addEventListener('gameland_realtime_status_update', handleRealtimeStatusUpdate);
 
     const handleOpenStoreModal = () => setIsStoreModalOpen(true);
     window.addEventListener('gameland_open_store_modal', handleOpenStoreModal);
@@ -212,6 +238,7 @@ export default function App() {
       window.removeEventListener('gameland_session_vip_updated', handleSessionVipUpdated);
       window.removeEventListener('gameland_mass_coins_granted', handleMassCoinsGranted);
       window.removeEventListener('gameland_session_banned', handleSessionBanned);
+      window.removeEventListener('gameland_realtime_status_update', handleRealtimeStatusUpdate);
       window.removeEventListener('gameland_open_store_modal', handleOpenStoreModal);
     };
   }, []);
@@ -219,6 +246,29 @@ export default function App() {
   const handleSignOut = () => {
     logoutAccount();
     setCurrentUser(null);
+    setReconnectPassword('');
+    setReconnectError(null);
+    setReconnectDismissed(false);
+  };
+
+  const handleInlineReconnect = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentUser || !reconnectPassword.trim() || reconnectLoading) return;
+    setReconnectLoading(true);
+    setReconnectError(null);
+
+    const res = await loginAccountAsync(currentUser.username, reconnectPassword);
+    setReconnectLoading(false);
+
+    if (res.success && res.user) {
+      setCurrentUser(res.user);
+      setReconnectPassword('');
+      setReconnectError(null);
+      setReconnectDismissed(false);
+      await syncUsersWithServer();
+    } else {
+      setReconnectError(res.error || 'Could not reconnect live session.');
+    }
   };
 
   // Toggle Favorite
@@ -441,7 +491,67 @@ export default function App() {
 
         {/* Content View Area */}
         <main className="flex-1 p-4 sm:p-6 space-y-6 overflow-x-hidden">
-          
+
+          {/* Inline Reconnect Prompt when browser refreshed and memory token cleared */}
+          {!realtimeStatus.hasToken && !reconnectDismissed && (
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-lg">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-extrabold text-amber-200">
+                    Cached Session Active — Reconnect Live Sync
+                  </div>
+                  <p className="text-[11px] text-amber-100/80 mt-0.5">
+                    Your live security token was cleared when the page refreshed. Re-enter the password for{' '}
+                    <span className="font-mono font-bold text-white">{currentUser.username}</span> to restore live server sync and online status.
+                  </p>
+                  {reconnectError && (
+                    <p className="text-[11px] text-red-300 font-semibold mt-1 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{reconnectError}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <form onSubmit={handleInlineReconnect} className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                <input
+                  type="password"
+                  value={reconnectPassword}
+                  onChange={(e) => setReconnectPassword(e.target.value)}
+                  placeholder="Enter password..."
+                  className="bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 min-w-[160px]"
+                  required
+                />
+                <button
+                  type="submit"
+                  disabled={reconnectLoading || !reconnectPassword.trim()}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${reconnectLoading ? 'animate-spin' : ''}`} />
+                  <span>{reconnectLoading ? 'Connecting...' : 'Reconnect'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold transition-colors"
+                >
+                  Sign Out
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReconnectDismissed(true)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                  title="Dismiss prompt for now"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+          )}
+
           {/* If a game is selected, show Game Player View */}
           {selectedGame ? (
             <GamePlayer

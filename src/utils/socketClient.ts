@@ -13,11 +13,25 @@ export interface OnlineUserInfo {
   currentGame?: string | null;
 }
 
+export interface RealtimeSyncStatus {
+  backendUrl: string;
+  socketConnected: boolean;
+  hasToken: boolean;
+  lastSyncAt: string | null;
+  lastSyncError: string | null;
+  socketError: string | null;
+}
+
 let socket: Socket | null = null;
 let currentOnlineCount = 1;
 let currentOnlineUsersList: OnlineUserInfo[] = [];
 // Bearer token stored strictly in JS runtime memory (never in localStorage/sessionStorage)
 let authToken: string | null = null;
+let lastActivityGame: string | null = null;
+let socketConnected = false;
+let lastSyncAt: string | null = null;
+let lastSyncError: string | null = null;
+let socketError: string | null = null;
 
 export const USERS_STORAGE_KEY = 'gameland_users_db_v1';
 const ACTIVE_SESSION_STORAGE_KEY = 'gameland_active_session_v1';
@@ -35,8 +49,68 @@ export function getEffectiveBackendUrl(): string {
   return window.location.origin;
 }
 
+function notifyRealtimeStatus() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('gameland_realtime_status_update', {
+      detail: getRealtimeSyncStatus(),
+    })
+  );
+}
+
+export function getRealtimeSyncStatus(): RealtimeSyncStatus {
+  return {
+    backendUrl: getEffectiveBackendUrl(),
+    socketConnected,
+    hasToken: Boolean(authToken),
+    lastSyncAt,
+    lastSyncError,
+    socketError,
+  };
+}
+
+async function safeParseJsonResponse(res: Response): Promise<{ ok: boolean; status: number; data: any }> {
+  const text = await res.text();
+  let data: any = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = {
+        success: false,
+        error: `Server returned an unexpected response (HTTP ${res.status}).`,
+      };
+    }
+  } else {
+    data = { success: res.ok };
+  }
+  if (res.status === 403 && data?.banned === true && typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+      clearAuthToken();
+      window.dispatchEvent(
+        new CustomEvent('gameland_session_banned', {
+          detail: {
+            banReason: data?.banReason || null,
+            bannedUntil: data?.bannedUntil || null,
+            message:
+              data?.error ||
+              '⛔ Your account has been banned or suspended by an administrator.',
+          },
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return { ok: res.ok, status: res.status, data };
+}
+
 export function setAuthToken(token: string | null) {
   authToken = token || null;
+  lastSyncError = null;
+  socketError = null;
+  notifyRealtimeStatus();
   refreshSocketAuth();
 }
 
@@ -47,6 +121,9 @@ export function getAuthToken(): string | null {
 export function clearAuthToken() {
   authToken = null;
   currentOnlineUsersList = [];
+  lastActivityGame = null;
+  lastSyncError = null;
+  notifyRealtimeStatus();
   refreshSocketAuth();
 }
 
@@ -78,17 +155,32 @@ if (typeof window !== 'undefined') {
       transports: ['websocket', 'polling'],
       autoConnect: true,
       reconnection: true,
-      reconnectionAttempts: 8,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1500,
+      reconnectionDelayMax: 10000,
       timeout: 10000,
       auth: (cb) => cb({ token: authToken }),
     });
 
     socket.on('connect', () => {
+      socketConnected = true;
+      socketError = null;
+      if (authToken && lastActivityGame !== null) {
+        socket?.emit('user:activity', { currentGame: lastActivityGame });
+      }
+      notifyRealtimeStatus();
       console.log('⚡ Connected to Gameland Real-Time Backend:', targetServer);
     });
 
+    socket.on('disconnect', () => {
+      socketConnected = false;
+      notifyRealtimeStatus();
+    });
+
     socket.on('connect_error', (err) => {
+      socketConnected = false;
+      socketError = err?.message || 'Unable to reach live backend socket.';
+      notifyRealtimeStatus();
       console.warn('ℹ️ Backend Socket connection standby:', err.message || err);
     });
 
@@ -103,6 +195,9 @@ if (typeof window !== 'undefined') {
     socket.on('users:online_updated', (list: OnlineUserInfo[]) => {
       if (Array.isArray(list)) {
         currentOnlineUsersList = list;
+        lastSyncAt = new Date().toISOString();
+        lastSyncError = null;
+        notifyRealtimeStatus();
         window.dispatchEvent(new CustomEvent('gameland_online_users_list_update', { detail: list }));
       }
     });
@@ -127,6 +222,9 @@ if (typeof window !== 'undefined') {
           });
 
           localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(merged));
+          lastSyncAt = new Date().toISOString();
+          lastSyncError = null;
+          notifyRealtimeStatus();
           window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: merged }));
         } catch (e) {
           console.error('Failed to merge server synced users', e);
@@ -262,6 +360,7 @@ export function emitSocketUserJoin(username: string) {
 }
 
 export function emitSocketUserActivity(currentGame: string | null) {
+  lastActivityGame = currentGame;
   if (socket && socket.connected && authToken) {
     socket.emit('user:activity', { currentGame });
   }
@@ -276,22 +375,31 @@ export function getSocketOnlineUsersList(): OnlineUserInfo[] {
 }
 
 export async function fetchOnlineUsersFromServer(): Promise<OnlineUserInfo[] | null> {
-  if (typeof window === 'undefined' || !authToken) return null;
+  if (typeof window === 'undefined') return null;
+  if (!authToken) {
+    lastSyncError = 'Live session token missing after page refresh. Reconnect to sync.';
+    notifyRealtimeStatus();
+    return null;
+  }
   const backend = getEffectiveBackendUrl();
   try {
     const res = await fetch(`${backend}/api/users/online`, {
       headers: getAuthHeaders(),
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && Array.isArray(data.onlineUsers)) {
-        currentOnlineUsersList = data.onlineUsers;
-        window.dispatchEvent(new CustomEvent('gameland_online_users_list_update', { detail: data.onlineUsers }));
-        return data.onlineUsers;
-      }
+    const parsed = await safeParseJsonResponse(res);
+    if (parsed.ok && parsed.data && Array.isArray(parsed.data.onlineUsers)) {
+      currentOnlineUsersList = parsed.data.onlineUsers;
+      lastSyncAt = new Date().toISOString();
+      lastSyncError = null;
+      notifyRealtimeStatus();
+      window.dispatchEvent(new CustomEvent('gameland_online_users_list_update', { detail: parsed.data.onlineUsers }));
+      return parsed.data.onlineUsers;
     }
-  } catch (err) {
-    console.warn('Failed to fetch online users list:', err);
+    lastSyncError = parsed.data?.error || `Failed to fetch online users (HTTP ${parsed.status}).`;
+    notifyRealtimeStatus();
+  } catch (err: any) {
+    lastSyncError = err?.message || 'Unable to reach backend server for online users.';
+    notifyRealtimeStatus();
   }
   return null;
 }
@@ -315,41 +423,65 @@ export function emitSocketUsersSync(users: Record<string, any>) {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify({ users: sanitized }),
-  }).catch(() => {});
+  })
+    .then(async (res) => {
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        lastSyncError = parsed.data?.error || `Sync failed (HTTP ${parsed.status}).`;
+        notifyRealtimeStatus();
+      } else {
+        lastSyncAt = new Date().toISOString();
+        lastSyncError = null;
+        notifyRealtimeStatus();
+      }
+    })
+    .catch((err) => {
+      lastSyncError = err?.message || 'Network error while syncing edits to server.';
+      notifyRealtimeStatus();
+    });
 }
 
 export async function fetchServerUsersSync(): Promise<Record<string, any> | null> {
-  if (typeof window === 'undefined' || !authToken) return null;
+  if (typeof window === 'undefined') return null;
+  if (!authToken) {
+    lastSyncError = 'Live session token missing after page refresh. Reconnect to sync.';
+    notifyRealtimeStatus();
+    return null;
+  }
   const backend = getEffectiveBackendUrl();
   try {
     const res = await fetch(`${backend}/api/users`, {
       headers: getAuthHeaders(),
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && typeof data === 'object') {
-        const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        const existing = raw ? JSON.parse(raw) : {};
-        const merged: Record<string, any> = { ...existing };
+    const parsed = await safeParseJsonResponse(res);
+    if (parsed.ok && parsed.data && typeof parsed.data === 'object') {
+      const raw = localStorage.getItem(USERS_STORAGE_KEY);
+      const existing = raw ? JSON.parse(raw) : {};
+      const merged: Record<string, any> = { ...existing };
 
-        Object.entries(data).forEach(([key, rec]) => {
-          const lowerKey = key.toLowerCase();
-          if (rec && typeof rec === 'object') {
-            merged[lowerKey] = {
-              ...(merged[lowerKey] || {}),
-              ...(rec as any),
-              username: (rec as any).username || (merged[lowerKey] && merged[lowerKey].username) || key,
-            };
-          }
-        });
+      Object.entries(parsed.data).forEach(([key, rec]) => {
+        const lowerKey = key.toLowerCase();
+        if (rec && typeof rec === 'object') {
+          merged[lowerKey] = {
+            ...(merged[lowerKey] || {}),
+            ...(rec as any),
+            username: (rec as any).username || (merged[lowerKey] && merged[lowerKey].username) || key,
+          };
+        }
+      });
 
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(merged));
-        window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: merged }));
-        return merged;
-      }
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(merged));
+      lastSyncAt = new Date().toISOString();
+      lastSyncError = null;
+      notifyRealtimeStatus();
+      window.dispatchEvent(new CustomEvent('gameland_users_updated', { detail: merged }));
+      return merged;
     }
-  } catch (err) {
-    console.error('Failed to fetch user accounts sync from server', err);
+    lastSyncError = parsed.data?.error || `Server sync failed (HTTP ${parsed.status}).`;
+    notifyRealtimeStatus();
+  } catch (err: any) {
+    lastSyncError = err?.message || 'Unable to reach backend server to sync user accounts.';
+    notifyRealtimeStatus();
   }
   return null;
 }
@@ -367,9 +499,10 @@ export async function claimTestPassOnServer(): Promise<{
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });
-    return await res.json();
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error' };
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
+  } catch {
+    return { success: false, error: 'Unable to reach the GameLand server. Please check your connection and try again.' };
   }
 }
 
@@ -387,10 +520,13 @@ export async function registerUserOnServer(payload: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
-    return { ...data, status: res.status };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error' };
+    const parsed = await safeParseJsonResponse(res);
+    return { ...(parsed.data || {}), status: parsed.status };
+  } catch {
+    return {
+      success: false,
+      error: `Unable to reach the GameLand server (${backend || 'backend'}). Please check your internet connection or verify the server is running.`,
+    };
   }
 }
 
@@ -398,7 +534,7 @@ export async function updatePasswordOnServer(
   username: string,
   password: string
 ): Promise<{ success: boolean; error?: string }> {
-  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Not authenticated' };
+  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Reconnect required before changing passwords.' };
   const backend = getEffectiveBackendUrl();
   try {
     const res = await fetch(`${backend}/api/users/${encodeURIComponent(username.toLowerCase())}/password`, {
@@ -406,9 +542,10 @@ export async function updatePasswordOnServer(
       headers: getAuthHeaders(),
       body: JSON.stringify({ password }),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error' };
+    return { success: false, error: err?.message || 'Unable to reach server.' };
   }
 }
 
@@ -416,7 +553,7 @@ export async function toggleAdminRoleOnServer(
   username: string,
   isAdmin: boolean
 ): Promise<{ success: boolean; isAdmin?: boolean; error?: string }> {
-  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Not authenticated' };
+  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Reconnect required before changing roles.' };
   const backend = getEffectiveBackendUrl();
   try {
     const res = await fetch(`${backend}/api/users/${encodeURIComponent(username.toLowerCase())}/admin-role`, {
@@ -424,9 +561,10 @@ export async function toggleAdminRoleOnServer(
       headers: getAuthHeaders(),
       body: JSON.stringify({ isAdmin }),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error' };
+    return { success: false, error: err?.message || 'Unable to reach server.' };
   }
 }
 
@@ -445,7 +583,8 @@ export async function cloudRunUpdateCoins(
       headers: getAuthHeaders(),
       body: JSON.stringify({ amount, operation, reason }),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
     console.warn('Coin update standby:', err.message || err);
     return { success: false, error: err.message || 'Network error' };
@@ -466,7 +605,8 @@ export async function cloudRunUpdateVip(
       headers: getAuthHeaders(),
       body: JSON.stringify({ isVip, vipLevel, vipGrantedAt: new Date().toISOString() }),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
     console.warn('VIP update standby:', err.message || err);
     return { success: false, error: err.message || 'Network error' };
@@ -486,7 +626,8 @@ export async function cloudRunMassCoins(
       headers: getAuthHeaders(),
       body: JSON.stringify({ amount, note }),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
     console.warn('Mass coins standby:', err.message || err);
     return { success: false, error: err.message || 'Network error' };
@@ -505,7 +646,8 @@ export async function cloudRunPromoteAllVip(
       headers: getAuthHeaders(),
       body: JSON.stringify({ vipLevel }),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
     console.warn('Mass VIP standby:', err.message || err);
     return { success: false, error: err.message || 'Network error' };
@@ -516,7 +658,7 @@ export async function banUserOnServer(
   username: string,
   options: { reason?: string; permanent?: boolean; durationHours?: number }
 ): Promise<{ success: boolean; user?: any; error?: string }> {
-  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Not authenticated' };
+  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Reconnect required before banning users.' };
   const backend = getEffectiveBackendUrl();
   try {
     const res = await fetch(`${backend}/api/users/${encodeURIComponent(username.toLowerCase())}/ban`, {
@@ -524,24 +666,26 @@ export async function banUserOnServer(
       headers: getAuthHeaders(),
       body: JSON.stringify(options),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error' };
+    return { success: false, error: err?.message || 'Unable to reach server.' };
   }
 }
 
 export async function unbanUserOnServer(
   username: string
 ): Promise<{ success: boolean; user?: any; error?: string }> {
-  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Not authenticated' };
+  if (typeof window === 'undefined' || !authToken) return { success: false, error: 'Reconnect required before unbanning users.' };
   const backend = getEffectiveBackendUrl();
   try {
     const res = await fetch(`${backend}/api/users/${encodeURIComponent(username.toLowerCase())}/unban`, {
       method: 'POST',
       headers: getAuthHeaders(),
     });
-    return await res.json();
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error' };
+    return { success: false, error: err?.message || 'Unable to reach server.' };
   }
 }
