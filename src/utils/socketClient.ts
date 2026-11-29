@@ -35,6 +35,13 @@ export interface AdminPingSummary {
   inProgress: boolean;
 }
 
+export interface ServerBackupSnapshotInfo {
+  filename: string;
+  createdAt: string;
+  sizeBytes: number;
+  accountCount: number;
+}
+
 let socket: Socket | null = null;
 let currentOnlineCount = 1;
 let currentOnlineUsersList: OnlineUserInfo[] = [];
@@ -80,6 +87,17 @@ export function getRealtimeSyncStatus(): RealtimeSyncStatus {
     lastSyncError,
     socketError,
   };
+}
+
+function safeReadStorageJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as T) : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 async function safeParseJsonResponse(res: Response): Promise<{ ok: boolean; status: number; data: any }> {
@@ -219,8 +237,7 @@ if (typeof window !== 'undefined') {
     socket.on('users:synced_all', (serverUsers: Record<string, any>) => {
       if (serverUsers && typeof serverUsers === 'object') {
         try {
-          const raw = localStorage.getItem(USERS_STORAGE_KEY);
-          const existing = raw ? JSON.parse(raw) : {};
+          const existing = safeReadStorageJson<Record<string, any>>(USERS_STORAGE_KEY, {});
           const merged: Record<string, any> = { ...existing };
 
           Object.entries(serverUsers).forEach(([key, rec]) => {
@@ -250,21 +267,17 @@ if (typeof window !== 'undefined') {
       if (data && data.username) {
         try {
           const lowerKey = data.username.toLowerCase();
-          const raw = localStorage.getItem(USERS_STORAGE_KEY);
-          const existing = raw ? JSON.parse(raw) : {};
+          const existing = safeReadStorageJson<Record<string, any>>(USERS_STORAGE_KEY, {});
           if (existing[lowerKey]) {
             existing[lowerKey].points = data.points;
             localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(existing));
           }
 
-          const sessionRaw = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
-          if (sessionRaw) {
-            const session = JSON.parse(sessionRaw);
-            if (session && session.username && session.username.toLowerCase() === lowerKey) {
-              session.points = data.points;
-              localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(session));
-              window.dispatchEvent(new CustomEvent('gameland_session_coins_updated', { detail: data }));
-            }
+          const session = safeReadStorageJson<Record<string, any> | null>(ACTIVE_SESSION_STORAGE_KEY, null);
+          if (session && session.username && session.username.toLowerCase() === lowerKey) {
+            session.points = data.points;
+            localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(session));
+            window.dispatchEvent(new CustomEvent('gameland_session_coins_updated', { detail: data }));
           }
 
           window.dispatchEvent(new CustomEvent('gameland_coins_updated', { detail: data }));
@@ -280,8 +293,7 @@ if (typeof window !== 'undefined') {
       if (data && data.username) {
         try {
           const lowerKey = data.username.toLowerCase();
-          const raw = localStorage.getItem(USERS_STORAGE_KEY);
-          const existing = raw ? JSON.parse(raw) : {};
+          const existing = safeReadStorageJson<Record<string, any>>(USERS_STORAGE_KEY, {});
           if (existing[lowerKey]) {
             existing[lowerKey].isVip = data.isVip;
             existing[lowerKey].vipLevel = data.vipLevel;
@@ -289,16 +301,13 @@ if (typeof window !== 'undefined') {
             localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(existing));
           }
 
-          const sessionRaw = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
-          if (sessionRaw) {
-            const session = JSON.parse(sessionRaw);
-            if (session && session.username && session.username.toLowerCase() === lowerKey) {
-              session.isVip = data.isVip;
-              session.vipLevel = data.vipLevel;
-              session.vipGrantedAt = data.vipGrantedAt;
-              localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(session));
-              window.dispatchEvent(new CustomEvent('gameland_session_vip_updated', { detail: data }));
-            }
+          const session = safeReadStorageJson<Record<string, any> | null>(ACTIVE_SESSION_STORAGE_KEY, null);
+          if (session && session.username && session.username.toLowerCase() === lowerKey) {
+            session.isVip = data.isVip;
+            session.vipLevel = data.vipLevel;
+            session.vipGrantedAt = data.vipGrantedAt;
+            localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(session));
+            window.dispatchEvent(new CustomEvent('gameland_session_vip_updated', { detail: data }));
           }
 
           window.dispatchEvent(new CustomEvent('gameland_vip_updated', { detail: data }));
@@ -327,8 +336,7 @@ if (typeof window !== 'undefined') {
       try {
         const targetKey = data?.username?.toLowerCase();
         if (targetKey) {
-          const raw = localStorage.getItem(USERS_STORAGE_KEY);
-          const existing = raw ? JSON.parse(raw) : {};
+          const existing = safeReadStorageJson<Record<string, any>>(USERS_STORAGE_KEY, {});
           if (existing[targetKey]) {
             existing[targetKey].isBanned = true;
             existing[targetKey].banReason = data.banReason || undefined;
@@ -339,8 +347,7 @@ if (typeof window !== 'undefined') {
           }
         }
 
-        const sessionRaw = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
-        const session = sessionRaw ? JSON.parse(sessionRaw) : null;
+        const session = safeReadStorageJson<Record<string, any> | null>(ACTIVE_SESSION_STORAGE_KEY, null);
         if (!targetKey || (session && session.username && session.username.toLowerCase() === targetKey)) {
           localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
           clearAuthToken();
@@ -487,8 +494,7 @@ export async function fetchServerUsersSync(): Promise<Record<string, any> | null
     });
     const parsed = await safeParseJsonResponse(res);
     if (parsed.ok && parsed.data && typeof parsed.data === 'object') {
-      const raw = localStorage.getItem(USERS_STORAGE_KEY);
-      const existing = raw ? JSON.parse(raw) : {};
+      const existing = safeReadStorageJson<Record<string, any>>(USERS_STORAGE_KEY, {});
       const merged: Record<string, any> = { ...existing };
 
       Object.entries(parsed.data).forEach(([key, rec]) => {
@@ -849,8 +855,7 @@ export async function triggerAdminPingSync(): Promise<{
     }
 
     if (parsed.data.users && typeof parsed.data.users === 'object') {
-      const raw = localStorage.getItem(USERS_STORAGE_KEY);
-      const existing = raw ? JSON.parse(raw) : {};
+      const existing = safeReadStorageJson<Record<string, any>>(USERS_STORAGE_KEY, {});
       const merged: Record<string, any> = { ...existing };
       Object.entries(parsed.data.users).forEach(([key, rec]) => {
         const lowerKey = key.toLowerCase();
@@ -942,3 +947,198 @@ export async function resolveVipOrderOnServer(
     return { success: false, error: err?.message || 'Network error while resolving VIP order.' };
   }
 }
+
+export async function cancelVipOrderOnServer(): Promise<{ success: boolean; user?: any; error?: string }> {
+  if (typeof window === 'undefined' || !authToken) {
+    return { success: false, error: 'Not authenticated' };
+  }
+  const backend = getEffectiveBackendUrl();
+  try {
+    const res = await fetch(`${backend}/api/users/vip-order/cancel`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    const parsed = await safeParseJsonResponse(res);
+    return parsed.data;
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error while cancelling VIP order.' };
+  }
+}
+
+function triggerJsonFileDownload(filename: string, rawJson: string) {
+  const blob = new Blob([rawJson], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export async function downloadServerRegistryBackup(): Promise<{
+  success: boolean;
+  filename?: string;
+  accountCount?: number;
+  error?: string;
+}> {
+  if (typeof window === 'undefined' || !authToken) {
+    return {
+      success: false,
+      error: 'Admin server connection required. Reconnect your Admin account first.',
+    };
+  }
+  const backend = getEffectiveBackendUrl();
+  if (!backend) {
+    return { success: false, error: 'Backend server URL is not configured.' };
+  }
+  try {
+    const res = await fetch(`${backend}/api/admin/server-users-backup`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    const text = await res.text();
+    let parsed: any = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (!res.ok) {
+      return {
+        success: false,
+        error:
+          parsed?.error ||
+          `Server backup download failed (HTTP ${res.status}). Ensure your Admin session is active.`,
+      };
+    }
+
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {
+        success: false,
+        error: 'Server returned an unexpected backup format.',
+      };
+    }
+
+    const accountCount = Object.keys(parsed).length;
+    const filename = 'users_registry_data.json';
+    triggerJsonFileDownload(filename, JSON.stringify(parsed, null, 2));
+    return { success: true, filename, accountCount };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || 'Network error while downloading server registry backup.',
+    };
+  }
+}
+
+export async function fetchServerBackupSnapshots(): Promise<{
+  success: boolean;
+  snapshots?: ServerBackupSnapshotInfo[];
+  intervalHours?: number;
+  maxSnapshots?: number;
+  error?: string;
+}> {
+  if (typeof window === 'undefined' || !authToken) {
+    return { success: false, error: 'Admin server connection required.' };
+  }
+  const backend = getEffectiveBackendUrl();
+  if (!backend) {
+    return { success: false, error: 'Backend server URL is not configured.' };
+  }
+  try {
+    const res = await fetch(`${backend}/api/admin/backups`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    const parsed = await safeParseJsonResponse(res);
+    if (!parsed.ok || !parsed.data?.success) {
+      return {
+        success: false,
+        error: parsed.data?.error || `Failed to load server snapshots (HTTP ${parsed.status}).`,
+      };
+    }
+    return {
+      success: true,
+      snapshots: Array.isArray(parsed.data.snapshots) ? parsed.data.snapshots : [],
+      intervalHours: Number(parsed.data.intervalHours) || 4,
+      maxSnapshots: Number(parsed.data.maxSnapshots) || 24,
+    };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Unable to load server backup snapshots.' };
+  }
+}
+
+export async function triggerServerDiskSnapshot(): Promise<{
+  success: boolean;
+  snapshot?: ServerBackupSnapshotInfo;
+  snapshots?: ServerBackupSnapshotInfo[];
+  error?: string;
+}> {
+  if (typeof window === 'undefined' || !authToken) {
+    return { success: false, error: 'Admin server connection required.' };
+  }
+  const backend = getEffectiveBackendUrl();
+  if (!backend) {
+    return { success: false, error: 'Backend server URL is not configured.' };
+  }
+  try {
+    const res = await fetch(`${backend}/api/admin/backups/snapshot`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    const parsed = await safeParseJsonResponse(res);
+    if (!parsed.ok || !parsed.data?.success) {
+      return {
+        success: false,
+        error: parsed.data?.error || `Snapshot creation failed (HTTP ${parsed.status}).`,
+      };
+    }
+    return {
+      success: true,
+      snapshot: parsed.data.snapshot,
+      snapshots: Array.isArray(parsed.data.snapshots) ? parsed.data.snapshots : [],
+    };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error while saving disk snapshot.' };
+  }
+}
+
+export async function downloadServerDiskSnapshot(filename: string): Promise<{
+  success: boolean;
+  error?: string;
+}> {
+  if (typeof window === 'undefined' || !authToken) {
+    return { success: false, error: 'Admin server connection required.' };
+  }
+  const backend = getEffectiveBackendUrl();
+  if (!backend) {
+    return { success: false, error: 'Backend server URL is not configured.' };
+  }
+  try {
+    const res = await fetch(`${backend}/api/admin/backups/${encodeURIComponent(filename)}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    const text = await res.text();
+    let parsed: any = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+    if (!res.ok || !parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {
+        success: false,
+        error: parsed?.error || `Failed to download snapshot (HTTP ${res.status}).`,
+      };
+    }
+    triggerJsonFileDownload(filename, JSON.stringify(parsed, null, 2));
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error while downloading snapshot.' };
+  }
+}
+

@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Gamepad2, 
-  Lock, 
-  User, 
-  Eye, 
-  EyeOff, 
-  ArrowRight, 
-  Sparkles, 
-  ShieldCheck, 
-  CheckCircle2, 
+import {
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ShieldCheck,
+  CheckCircle2,
   AlertCircle,
   KeyRound,
   Zap,
@@ -17,8 +15,7 @@ import {
   Mail,
   FlaskConical,
   Ticket,
-  Check,
-  XCircle
+  XCircle,
 } from 'lucide-react';
 import { 
   getMySavedAccounts, 

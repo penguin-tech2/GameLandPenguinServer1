@@ -10,27 +10,21 @@ import {
   Mail,
   Crown,
   Zap,
-  Star,
   Award,
   Flame,
-  ShieldAlert,
   Gift,
   Package,
   CheckCircle2,
   Trophy,
-  Gamepad2,
-  Clock,
-  Medal,
   Gem,
   ShoppingBag,
   Upload,
-  Image as ImageIcon,
   Trash2,
   Camera,
   AlertCircle,
   Link as LinkIcon,
 } from 'lucide-react';
-import { UserAccount, updateUserAvatar, simulateNextDayLoginStreak, setActiveProfileFrame, MYSTERY_GIFT_POOLS, MysteryGiftItem, getUserPoints } from '../utils/auth';
+import { UserAccount, updateUserAvatar, simulateNextDayLoginStreak, setActiveProfileFrame, getUserPoints } from '../utils/auth';
 import { PENGUIN_AVATARS, getAvatarById } from '../utils/penguinAvatars';
 import { PENGUIN_TROPHIES, evaluateTrophies, getUserStats } from '../utils/trophies';
 
@@ -65,7 +59,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [activeTab, setActiveTab] = useState<'profile' | 'vip'>('profile');
-  const [vipMsg, setVipMsg] = useState('');
+  const [vipMsg] = useState('');
   const [streakMsg, setStreakMsg] = useState('');
 
   useEffect(() => {

@@ -4,19 +4,14 @@ import {
   RefreshCw,
   Smile,
   ChevronDown,
-  ChevronUp,
   Volume2,
   VolumeX,
   Copy,
   Check,
-  Award,
-  Gamepad2,
-  Snowflake,
-  MessageSquare,
-  Gift,
 } from 'lucide-react';
 import { PenguinSvg } from './PenguinMascot';
-import { UserAccount, getUserPoints, awardGamePoints } from '../utils/auth';
+import { UserAccount, awardGamePoints } from '../utils/auth';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface JokeItem {
   id: string;
@@ -207,11 +202,13 @@ export const PebblesJokesWidget: React.FC<PebblesJokesWidgetProps> = ({
     }
   };
 
-  const handleCopyJoke = () => {
+  const handleCopyJoke = async () => {
     const text = `🐧 Pebbles Joke: ${currentJoke.question} -> ${currentJoke.punchline}`;
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    const ok = await copyTextSafely(text);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
   };
 
   const handleLikeJoke = () => {

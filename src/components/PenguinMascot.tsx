@@ -1,15 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Sparkles,
   Heart,
   Smile,
   RefreshCw,
   ShoppingBag,
-  Fish,
   Utensils,
   X,
-  Flame,
-  Award,
 } from 'lucide-react';
 import {
   UserAccount,
@@ -362,7 +358,6 @@ export const PenguinMascot: React.FC<PenguinMascotProps> = ({
   // Feeding & Snack State
   const [isFeedDialogOpen, setIsFeedDialogOpen] = useState(false);
   const [feedPhase, setFeedPhase] = useState<'idle' | 'throwing' | 'eating' | 'celebrating'>('idle');
-  const [activeSnack, setActiveSnack] = useState<PenguinSnackItem | null>(null);
   const [snackInventory, setSnackInventory] = useState<Record<string, number>>({});
   const [happiness, setHappiness] = useState<number>(85);
   const [totalFedCount, setTotalFedCount] = useState<number>(0);
@@ -370,6 +365,7 @@ export const PenguinMascot: React.FC<PenguinMascotProps> = ({
   const [hearts, setHearts] = useState<Array<{ id: number; left: number; delay: number }>>([]);
   const [crumbs, setCrumbs] = useState<Array<{ id: number; symbol: string }>>([]);
   const [reactionQuote, setReactionQuote] = useState<string | null>(null);
+  const [feedNotice, setFeedNotice] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -422,15 +418,17 @@ export const PenguinMascot: React.FC<PenguinMascotProps> = ({
     if (performDeduct) {
       const result = feedPenguinSnack(currentUser || null, snack.id);
       if (!result.success) {
-        alert(result.message);
+        setFeedNotice(result.message);
+        setIsFeedDialogOpen(true);
+        setTimeout(() => setFeedNotice(null), 4000);
         return;
       }
+      setFeedNotice(null);
       setHappiness(result.happiness);
       setTotalFedCount(result.totalFed);
       refreshStats();
     }
 
-    setActiveSnack(snack);
     setFlyingSnackIcon(snack.icon);
     setReactionQuote(snack.joyMessage);
 
@@ -471,7 +469,6 @@ export const PenguinMascot: React.FC<PenguinMascotProps> = ({
         setTimeout(() => {
           setFeedPhase('idle');
           setHearts([]);
-          setActiveSnack(null);
         }, 2000);
       }, 950);
     }, 450);
@@ -682,6 +679,13 @@ export const PenguinMascot: React.FC<PenguinMascotProps> = ({
               />
             </div>
           </div>
+
+          {/* Inline Feeding Notice */}
+          {feedNotice && (
+            <div className="mb-3 p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[11px] font-semibold">
+              {feedNotice}
+            </div>
+          )}
 
           {/* Snack Bag Inventory List */}
           <div className="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">

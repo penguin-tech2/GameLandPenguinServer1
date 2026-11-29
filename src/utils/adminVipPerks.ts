@@ -1,4 +1,4 @@
-import { UserAccount, getStoredUsers, saveUsers, getCurrentSessionUser } from './auth';
+import { getStoredUsers, saveUsers } from './auth';
 
 export interface GlobalAdminSettings {
   doublePointsActive: boolean;

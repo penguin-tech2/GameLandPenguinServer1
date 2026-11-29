@@ -12,7 +12,6 @@ import {
   Zap,
   Trash2,
   RotateCcw,
-  ShieldCheck,
   Award,
 } from 'lucide-react';
 import { Game } from '../types';
@@ -68,6 +67,10 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({ game, cu
   const [feedbackMsg, setFeedbackMsg] = useState<{ text: string; rank?: number; isError?: boolean } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [personalBest, setPersonalBest] = useState<HighScoreEntry | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    message: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   // Load leaderboard on mount or when game changes
   useEffect(() => {
@@ -142,27 +145,36 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({ game, cu
   };
 
   const handleResetCurrentGameToZero = () => {
-    if (confirm(`Reset all high scores for "${game.title}" to zero?`)) {
-      const reset = resetGameLeaderboardToZero(game.id);
-      setLeaderboard(reset);
-      setFeedbackMsg({ text: `Leaderboard for ${game.title} has been reset to 0!`, isError: false });
-    }
+    setPendingConfirm({
+      message: `Reset all high scores for "${game.title}" to zero?`,
+      onConfirm: () => {
+        const reset = resetGameLeaderboardToZero(game.id);
+        setLeaderboard(reset);
+        setFeedbackMsg({ text: `Leaderboard for ${game.title} has been reset to 0!`, isError: false });
+      },
+    });
   };
 
   const handleResetAllGamesToZero = () => {
-    if (confirm(`Reset ALL scores across ALL games in GameLand to zero?`)) {
-      resetAllLeaderboardsToZero();
-      loadLeaderboard();
-      setFeedbackMsg({ text: 'All high scores across every game have been reset to 0!', isError: false });
-    }
+    setPendingConfirm({
+      message: 'Reset ALL scores across ALL games in GameLand to zero?',
+      onConfirm: () => {
+        resetAllLeaderboardsToZero();
+        loadLeaderboard();
+        setFeedbackMsg({ text: 'All high scores across every game have been reset to 0!', isError: false });
+      },
+    });
   };
 
   const handleDeleteEntry = (entryId: string, name: string) => {
-    if (confirm(`Delete score entry for "${name}"?`)) {
-      const updated = deleteHighScoreEntry(game.id, entryId);
-      setLeaderboard(updated);
-      setFeedbackMsg({ text: `Removed entry for ${name}.`, isError: false });
-    }
+    setPendingConfirm({
+      message: `Delete score entry for "${name}"?`,
+      onConfirm: () => {
+        const updated = deleteHighScoreEntry(game.id, entryId);
+        setLeaderboard(updated);
+        setFeedbackMsg({ text: `Removed entry for ${name}.`, isError: false });
+      },
+    });
   };
 
   const top3 = leaderboard.slice(0, 3);
@@ -280,6 +292,28 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({ game, cu
               </h3>
 
               <div className="flex items-center gap-2">
+                {currentUser?.isAdmin && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleResetCurrentGameToZero}
+                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-[11px] font-bold flex items-center gap-1 transition-colors"
+                      title="Admin: Reset this game's scores to 0"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Reset Game</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetAllGamesToZero}
+                      className="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold flex items-center gap-1 transition-colors"
+                      title="Admin: Reset all games' scores to 0"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Reset All</span>
+                    </button>
+                  </>
+                )}
                 <button
                   onClick={loadLeaderboard}
                   className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold flex items-center gap-1 transition-colors"
@@ -291,6 +325,32 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({ game, cu
                 </button>
               </div>
             </div>
+
+            {pendingConfirm && (
+              <div className="px-4 py-2.5 bg-rose-950/60 border-b border-rose-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-rose-200 font-semibold">{pendingConfirm.message}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPendingConfirm(null)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const action = pendingConfirm.onConfirm;
+                      setPendingConfirm(null);
+                      action();
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-black transition-colors"
+                  >
+                    Confirm
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="divide-y divide-slate-800/60 max-h-[380px] overflow-y-auto scrollbar-thin">
               {leaderboard.map((entry, idx) => {

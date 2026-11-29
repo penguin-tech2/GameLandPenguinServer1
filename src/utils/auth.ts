@@ -8,7 +8,6 @@ import {
   setAuthToken,
   clearAuthToken,
   getAuthToken,
-  getAuthHeaders,
   claimTestPassOnServer,
   registerUserOnServer,
   updatePasswordOnServer,
@@ -18,6 +17,7 @@ import {
   fetchServerUsersSync,
   submitOrderToServer,
   resolveVipOrderOnServer,
+  cancelVipOrderOnServer,
   recoverLocalAccountsToServer,
 } from './socketClient';
 import {
@@ -793,7 +793,7 @@ export function toggleUserVipStatus(username: string, defaultLevel: 'Gold' | 'Di
   }
   saveUsers(users);
 
-  // Sync VIP change directly to Google Cloud Run backend
+  // Sync VIP change directly to dedicated GameLand backend
   cloudRunUpdateVip(key, nextVip, nextVip ? defaultLevel : undefined);
 
   const session = getCurrentSessionUser();
@@ -821,7 +821,7 @@ export function setUserVipLevel(username: string, level: 'Gold' | 'Diamond' | 'P
   }
   saveUsers(users);
 
-  // Sync VIP tier directly to Google Cloud Run backend
+  // Sync VIP tier directly to dedicated GameLand backend
   cloudRunUpdateVip(key, true, level);
 
   const session = getCurrentSessionUser();
@@ -848,7 +848,7 @@ export function promoteAllUsersToVip(level: 'Gold' | 'Diamond' | 'Platinum' | 'V
   });
   saveUsers(users);
 
-  // Sync mass VIP status directly to Google Cloud Run backend
+  // Sync mass VIP status directly to dedicated GameLand backend
   cloudRunPromoteAllVip(level);
 
   const session = getCurrentSessionUser();
@@ -1564,7 +1564,7 @@ export function awardGamePoints(
       record.points = totalPoints;
       saveUsers(users);
 
-      // Persist coins to Google Cloud Run authoritative backend
+      // Persist coins to dedicated GameLand authoritative backend
       cloudRunUpdateCoins(key, earned, 'add', 'game_reward');
 
       try {
@@ -1803,7 +1803,7 @@ export function purchaseStoreItem(
     }
     record.purchasedItemIds = purchased;
 
-    // Deduct coins on Google Cloud Run authoritative backend
+    // Deduct coins on dedicated GameLand authoritative backend
     cloudRunUpdateCoins(key, item.price, 'deduct', `store_purchase_${item.id}`);
 
     // Apply Specific Category Benefits
@@ -1867,6 +1867,9 @@ export function purchaseStoreItem(
 
       record.points = (record.points || 0) + bonusGain;
       newPoints = record.points;
+      if (getAuthToken()) {
+        cloudRunUpdateCoins(key, bonusGain, 'add', `store_booster_${item.id}`);
+      }
       successMsg = `⚡ Activated "${item.name}"! Bonus windfall 🪙 +${bonusGain} PTS credited to balance!`;
     } else if (item.category === 'snack') {
       const inv = { ...(record.snacksInventory || {}) };
@@ -2238,6 +2241,9 @@ export function cancelPendingVipPass(user?: UserAccount | null): { success: bool
       delete record.pendingVipPass;
 
       saveUsers(users);
+      if (getAuthToken()) {
+        void cancelVipOrderOnServer();
+      }
 
       const updatedUser: UserAccount = {
         ...user,
@@ -2318,7 +2324,7 @@ export function grantAdminPointsToUser(
   record.points = newTotal;
   saveUsers(users);
 
-  // Sync granted coins to Google Cloud Run authoritative backend
+  // Sync granted coins to dedicated GameLand authoritative backend
   cloudRunUpdateCoins(key, amount, 'add', 'admin_grant');
 
   const session = getCurrentSessionUser();
@@ -2355,7 +2361,7 @@ export function setUserPointsBalance(username: string, newPoints: number): boole
   record.points = Math.max(0, newPoints);
   saveUsers(users);
 
-  // Set coins on Google Cloud Run authoritative backend
+  // Set coins on dedicated GameLand authoritative backend
   cloudRunUpdateCoins(key, Math.max(0, newPoints), 'set', 'admin_set_balance');
 
   const session = getCurrentSessionUser();
@@ -2379,7 +2385,7 @@ export function grantMassPointBonus(amount: number): number {
   });
   saveUsers(users);
 
-  // Airdrop mass coins across all accounts on Google Cloud Run authoritative backend
+  // Airdrop mass coins across all accounts on dedicated GameLand authoritative backend
   cloudRunMassCoins(amount, 'admin_mass_bonus');
 
   const session = getCurrentSessionUser();

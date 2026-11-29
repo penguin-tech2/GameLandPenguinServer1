@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ShieldAlert, Key, ExternalLink, Eye, CheckCircle2, RefreshCw, Layers, Sparkles, Globe } from 'lucide-react';
+import { X, ShieldAlert, Key, ExternalLink, Eye, CheckCircle2, Layers, Globe } from 'lucide-react';
 import {
   PanicSettings,
   getPanicSettings,

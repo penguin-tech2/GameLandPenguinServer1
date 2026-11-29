@@ -5,9 +5,6 @@ import {
   MessageSquare,
   Sparkles,
   Send,
-  CheckCircle2,
-  Gamepad2,
-  Gift,
   Coins,
   Bug,
   Lightbulb,
@@ -72,10 +69,6 @@ export const GameFeedbackModal: React.FC<GameFeedbackModalProps> = ({
   const selectedGame = gamesList.find((g) => g.id === selectedGameId) || initialGame || {
     id: 'general-site',
     title: 'General GameLand Arcade',
-  };
-
-  const handleRatingHover = (hoverRating: number) => {
-    // Optionally handle hover
   };
 
   const handleSubmit = (e: React.FormEvent) => {

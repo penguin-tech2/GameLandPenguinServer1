@@ -262,6 +262,12 @@ const USERS_FILE_PATH = path.join(process.cwd(), 'users_registry_data.json');
 const PERMANENT_ARCHIVE_PATH = path.join(process.cwd(), 'users_permanent_archive.json');
 const USERS_BACKUP_PATH = path.join(process.cwd(), 'users_registry_data.backup.json');
 const USERS_LEDGER_PATH = path.join(process.cwd(), 'users_permanent_ledger.jsonl');
+const BACKUPS_DIR = path.join(process.cwd(), 'backups');
+const BACKUP_INTERVAL_HOURS = Math.max(1, Math.min(24, Number(process.env.BACKUP_INTERVAL_HOURS) || 4));
+const BACKUP_INTERVAL_MS = BACKUP_INTERVAL_HOURS * 60 * 60 * 1000;
+const MAX_DISK_BACKUP_SNAPSHOTS = Math.min(30, Math.max(14, Number(process.env.MAX_DISK_BACKUPS) || 24));
+const SNAPSHOT_FILENAME_REGEX =
+  /^users_registry_data-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:-[a-f0-9]{4})?\.json$/;
 
 let onlineUsersCount = 1;
 
@@ -279,39 +285,101 @@ const serverUsersStore: Record<string, any> = {
   },
 };
 
-// Persistence functions
-function loadPersistedUsers() {
-  const fileSources = [USERS_FILE_PATH, PERMANENT_ARCHIVE_PATH, USERS_BACKUP_PATH];
+function ensureBackupsDir(): string {
+  if (!fs.existsSync(BACKUPS_DIR)) {
+    fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+  }
+  return BACKUPS_DIR;
+}
 
-  fileSources.forEach((filePath) => {
-    try {
-      if (fs.existsSync(filePath)) {
-        const data = fs.readFileSync(filePath, 'utf-8');
-        const parsed = JSON.parse(data);
-        if (parsed && typeof parsed === 'object') {
-          Object.entries(parsed).forEach(([key, val]) => {
-            if (val && typeof val === 'object') {
-              const lowerKey = key.toLowerCase();
-              const existing = serverUsersStore[lowerKey] || {};
-              const incomingPass = (val as any).passwordHash || (val as any).password || existing.passwordHash;
-              serverUsersStore[lowerKey] = {
-                ...existing,
-                ...(val as Record<string, any>),
-                passwordHash: incomingPass
-                  ? isScryptHash(incomingPass) || isPasswordEncrypted(incomingPass)
-                    ? incomingPass
-                    : scryptHashPassword(incomingPass)
-                  : existing.passwordHash,
-                username: (val as any).username || existing.username || key,
-              };
-            }
-          });
-        }
-      }
-    } catch (err) {
-      console.error(`⚠️ Could not read user store from ${filePath}:`, err);
+function resolveSnapshotPathSafe(filename: string): string | null {
+  if (!filename || typeof filename !== 'string' || !SNAPSHOT_FILENAME_REGEX.test(filename)) {
+    return null;
+  }
+  const baseDir = path.resolve(BACKUPS_DIR);
+  const resolved = path.resolve(baseDir, filename);
+  if (!resolved.startsWith(baseDir + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
+
+function readValidUsersJsonFile(
+  filePath: string
+): { filePath: string; mtimeMs: number; parsed: Record<string, any> } | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const stats = fs.statSync(filePath);
+    const data = fs.readFileSync(filePath, 'utf-8');
+    const parsed = JSON.parse(data);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const validEntries = Object.entries(parsed).filter(
+      ([, val]) => Boolean(val && typeof val === 'object' && !Array.isArray(val))
+    );
+    if (validEntries.length === 0) return null;
+    return { filePath, mtimeMs: stats.mtimeMs, parsed };
+  } catch (err) {
+    console.error(`⚠️ Could not read user store from ${filePath}:`, err);
+    return null;
+  }
+}
+
+function mergeParsedUsersIntoStore(parsed: Record<string, any>) {
+  Object.entries(parsed).forEach(([key, val]) => {
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      const lowerKey = key.toLowerCase();
+      const existing = serverUsersStore[lowerKey] || {};
+      const incomingPass = (val as any).passwordHash || (val as any).password || existing.passwordHash;
+      serverUsersStore[lowerKey] = {
+        ...existing,
+        ...(val as Record<string, any>),
+        passwordHash: incomingPass
+          ? isScryptHash(incomingPass) || isPasswordEncrypted(incomingPass)
+            ? incomingPass
+            : scryptHashPassword(incomingPass)
+          : existing.passwordHash,
+        username: (val as any).username || existing.username || key,
+      };
     }
   });
+}
+
+function normalizeAndSerializeUsersStore(): string {
+  Object.keys(serverUsersStore).forEach((key) => {
+    const rec = serverUsersStore[key];
+    if (rec && rec.passwordHash && !isScryptHash(rec.passwordHash) && !isPasswordEncrypted(rec.passwordHash)) {
+      rec.passwordHash = scryptHashPassword(rec.passwordHash);
+    }
+    if (rec && 'password' in rec) {
+      delete rec.password;
+    }
+  });
+  return JSON.stringify(serverUsersStore, null, 2);
+}
+
+// Persistence functions
+function loadPersistedUsers() {
+  const primaryLoaded = readValidUsersJsonFile(USERS_FILE_PATH);
+  const mirrorSources = [PERMANENT_ARCHIVE_PATH, USERS_BACKUP_PATH]
+    .map((p) => readValidUsersJsonFile(p))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const maxMirrorMtime = mirrorSources.reduce((max, item) => Math.max(max, item.mtimeMs), 0);
+
+  if (primaryLoaded && primaryLoaded.mtimeMs >= maxMirrorMtime - 2000) {
+    // When users_registry_data.json is present and as new or newer than mirrors (e.g. manually replaced),
+    // treat it as authoritative so manual edits or account removals on disk are preserved.
+    Object.keys(serverUsersStore).forEach((k) => {
+      if (k !== PRIMARY_ADMIN_USERNAME) delete serverUsersStore[k];
+    });
+    mergeParsedUsersIntoStore(primaryLoaded.parsed);
+  } else {
+    // Recovery path when primary file is missing, corrupted, or stale compared to mirror copies
+    const orderedSources = [...mirrorSources, ...(primaryLoaded ? [primaryLoaded] : [])].sort(
+      (a, b) => a.mtimeMs - b.mtimeMs
+    );
+    orderedSources.forEach((src) => mergeParsedUsersIntoStore(src.parsed));
+  }
 
   // Never allow the old hardcoded default password hash on the primary admin account unless claimed explicitly
   const adminRec = serverUsersStore[PRIMARY_ADMIN_USERNAME];
@@ -348,22 +416,46 @@ function loadPersistedUsers() {
   savePersistedUsers(false);
 }
 
+function writeAtomicFileSync(targetPath: string, content: string) {
+  const uniqueSuffix = `${process.pid}.${Date.now()}.${crypto.randomBytes(3).toString('hex')}`;
+  const tmpPath = `${targetPath}.${uniqueSuffix}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, content, 'utf-8');
+    const maxAttempts = 4;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        fs.renameSync(tmpPath, targetPath);
+        return;
+      } catch (err: any) {
+        const isTransientWindowsLock =
+          err && (err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES');
+        if (!isTransientWindowsLock || attempt === maxAttempts) {
+          if (isTransientWindowsLock) {
+            // Fallback for Windows antivirus/indexer locks: copy over existing target then remove temp
+            fs.copyFileSync(tmpPath, targetPath);
+            return;
+          }
+          throw err;
+        }
+      }
+    }
+  } finally {
+    try {
+      if (fs.existsSync(tmpPath)) {
+        fs.unlinkSync(tmpPath);
+      }
+    } catch {
+      // Non-blocking cleanup
+    }
+  }
+}
+
 function savePersistedUsers(appendLedger: boolean = true) {
   try {
-    Object.keys(serverUsersStore).forEach((key) => {
-      const rec = serverUsersStore[key];
-      if (rec && rec.passwordHash && !isScryptHash(rec.passwordHash) && !isPasswordEncrypted(rec.passwordHash)) {
-        rec.passwordHash = scryptHashPassword(rec.passwordHash);
-      }
-      if (rec && 'password' in rec) {
-        delete rec.password;
-      }
-    });
-
-    const serialized = JSON.stringify(serverUsersStore, null, 2);
-    fs.writeFileSync(USERS_FILE_PATH, serialized, 'utf-8');
-    fs.writeFileSync(PERMANENT_ARCHIVE_PATH, serialized, 'utf-8');
-    fs.writeFileSync(USERS_BACKUP_PATH, serialized, 'utf-8');
+    const serialized = normalizeAndSerializeUsersStore();
+    writeAtomicFileSync(USERS_FILE_PATH, serialized);
+    writeAtomicFileSync(PERMANENT_ARCHIVE_PATH, serialized);
+    writeAtomicFileSync(USERS_BACKUP_PATH, serialized);
 
     if (appendLedger) {
       try {
@@ -382,7 +474,128 @@ function savePersistedUsers(appendLedger: boolean = true) {
   }
 }
 
+interface DiskBackupSnapshotInfo {
+  filename: string;
+  createdAt: string;
+  sizeBytes: number;
+  accountCount: number;
+}
+
+function listDiskBackupSnapshots(): DiskBackupSnapshotInfo[] {
+  try {
+    ensureBackupsDir();
+    const files = fs.readdirSync(BACKUPS_DIR).filter((name) => SNAPSHOT_FILENAME_REGEX.test(name));
+    const entries: Array<DiskBackupSnapshotInfo & { mtimeMs: number }> = [];
+
+    for (const filename of files) {
+      const safePath = resolveSnapshotPathSafe(filename);
+      if (!safePath) continue;
+      try {
+        const stats = fs.statSync(safePath);
+        if (!stats.isFile()) continue;
+        let accountCount = 0;
+        try {
+          const parsed = JSON.parse(fs.readFileSync(safePath, 'utf-8'));
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            accountCount = Object.keys(parsed).length;
+          }
+        } catch {
+          accountCount = 0;
+        }
+        entries.push({
+          filename,
+          createdAt: new Date(stats.mtimeMs).toISOString(),
+          sizeBytes: stats.size,
+          accountCount,
+          mtimeMs: stats.mtimeMs,
+        });
+      } catch {
+        // Skip unreadable snapshot files
+      }
+    }
+
+    entries.sort((a, b) => b.mtimeMs - a.mtimeMs);
+    return entries.map(({ mtimeMs: _mtimeMs, ...info }) => info);
+  } catch (err) {
+    console.error('⚠️ Could not list disk backup snapshots:', err);
+    return [];
+  }
+}
+
+function pruneOldDiskBackups() {
+  try {
+    const snapshots = listDiskBackupSnapshots();
+    if (snapshots.length <= MAX_DISK_BACKUP_SNAPSHOTS) return;
+    const toDelete = snapshots.slice(MAX_DISK_BACKUP_SNAPSHOTS);
+    for (const item of toDelete) {
+      const safePath = resolveSnapshotPathSafe(item.filename);
+      if (safePath && fs.existsSync(safePath)) {
+        fs.unlinkSync(safePath);
+      }
+    }
+  } catch (err) {
+    console.error('⚠️ Failed to prune old disk backup snapshots:', err);
+  }
+}
+
+function createDiskBackupSnapshot(
+  reason: 'startup' | 'scheduled' | 'manual',
+  skipIfUnchanged: boolean = false
+): DiskBackupSnapshotInfo | null {
+  try {
+    ensureBackupsDir();
+    const serialized = normalizeAndSerializeUsersStore();
+
+    if (skipIfUnchanged) {
+      const existing = listDiskBackupSnapshots();
+      if (existing.length > 0) {
+        const latestPath = resolveSnapshotPathSafe(existing[0].filename);
+        if (latestPath && fs.existsSync(latestPath)) {
+          const latestRaw = fs.readFileSync(latestPath, 'utf-8');
+          if (latestRaw === serialized) {
+            return existing[0];
+          }
+        }
+      }
+    }
+
+    const stamp = new Date().toISOString().replace('T', '_').replace(/:/g, '-').slice(0, 19);
+    let filename = `users_registry_data-${stamp}.json`;
+    let safePath = resolveSnapshotPathSafe(filename);
+
+    if (!safePath || fs.existsSync(safePath)) {
+      const suffix = crypto.randomBytes(2).toString('hex');
+      filename = `users_registry_data-${stamp}-${suffix}.json`;
+      safePath = resolveSnapshotPathSafe(filename);
+    }
+
+    if (!safePath) return null;
+
+    writeAtomicFileSync(safePath, serialized);
+    pruneOldDiskBackups();
+
+    const stats = fs.statSync(safePath);
+    const info: DiskBackupSnapshotInfo = {
+      filename,
+      createdAt: new Date(stats.mtimeMs).toISOString(),
+      sizeBytes: stats.size,
+      accountCount: Object.keys(serverUsersStore).length,
+    };
+    console.log(`💾 Created ${reason} backup snapshot: backups/${filename} (${info.accountCount} accounts)`);
+    return info;
+  } catch (err) {
+    console.error('⚠️ Failed to create disk backup snapshot:', err);
+    return null;
+  }
+}
+
 loadPersistedUsers();
+createDiskBackupSnapshot('startup', true);
+
+const backupScheduleTimer = setInterval(() => {
+  createDiskBackupSnapshot('scheduled', false);
+}, BACKUP_INTERVAL_MS);
+backupScheduleTimer.unref?.();
 
 // --- Authenticated Online Presence Tracking ---
 const onlineUserSockets = new Map<string, Set<string>>();
@@ -450,9 +663,6 @@ function emitPingProgressToAdmins(session: AdminPingSession) {
 
 // --- Socket.IO Authenticated Connection Handling ---
 io.on('connection', (socket) => {
-  onlineUsersCount++;
-  io.emit('users:count', { count: Math.max(1, onlineUsersCount) });
-
   const token = typeof socket.handshake.auth?.token === 'string' ? socket.handshake.auth.token : null;
   const verified = verifyAuthToken(token);
 
@@ -477,7 +687,13 @@ io.on('connection', (socket) => {
       }, 150);
       return;
     }
+  }
 
+  onlineUsersCount++;
+  io.emit('users:count', { count: Math.max(1, onlineUsersCount) });
+
+  if (verified) {
+    const rec = serverUsersStore[verified.sub];
     if (rec) {
       socket.data.username = verified.sub;
       socket.data.isAdmin = !!(rec.isAdmin || verified.sub === PRIMARY_ADMIN_USERNAME);
@@ -904,6 +1120,60 @@ app.get('/api/users/csv', requireAdmin, (_req, res) => {
     `attachment; filename="gameland-users-${new Date().toISOString().slice(0, 10)}.csv"`
   );
   res.send(csvContent);
+});
+
+// --- Admin-Only Authoritative Server Registry Backup (Exact users_registry_data.json format with hashes) ---
+app.get('/api/admin/server-users-backup', requireAdmin, (_req, res) => {
+  const serialized = normalizeAndSerializeUsersStore();
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Content-Disposition', 'attachment; filename="users_registry_data.json"');
+  res.send(serialized);
+});
+
+// --- Admin-Only Scheduled Disk Backup Snapshots (backups/ folder) ---
+app.get('/api/admin/backups', requireAdmin, (_req, res) => {
+  const snapshots = listDiskBackupSnapshots();
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.json({
+    success: true,
+    backupDirName: 'backups',
+    intervalHours: BACKUP_INTERVAL_HOURS,
+    maxSnapshots: MAX_DISK_BACKUP_SNAPSHOTS,
+    totalSnapshots: snapshots.length,
+    snapshots,
+  });
+});
+
+app.post('/api/admin/backups/snapshot', requireAdmin, (_req, res) => {
+  const snapshot = createDiskBackupSnapshot('manual', false);
+  if (!snapshot) {
+    return res.status(500).json({ success: false, error: 'Failed to create server backup snapshot.' });
+  }
+  const snapshots = listDiskBackupSnapshots();
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.json({
+    success: true,
+    snapshot,
+    snapshots,
+  });
+});
+
+app.get('/api/admin/backups/:filename', requireAdmin, (req, res) => {
+  const requested = typeof req.params.filename === 'string' ? req.params.filename : '';
+  const safePath = resolveSnapshotPathSafe(requested);
+  if (!safePath || !fs.existsSync(safePath)) {
+    return res.status(404).json({ success: false, error: 'Backup snapshot not found.' });
+  }
+  try {
+    const content = fs.readFileSync(safePath, 'utf-8');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Content-Disposition', `attachment; filename="${requested}"`);
+    return res.send(content);
+  } catch {
+    return res.status(500).json({ success: false, error: 'Failed to read backup snapshot.' });
+  }
 });
 
 app.post('/api/users/sync', requireAdmin, (req, res) => {
@@ -1417,6 +1687,40 @@ app.post('/api/users/orders', requireAuth, (req: AuthenticatedRequest, res) => {
   });
 });
 
+// --- Player Cancel Own Pending VIP Order ---
+app.post('/api/users/vip-order/cancel', requireAuth, (req: AuthenticatedRequest, res) => {
+  const target = req.authUser!.username;
+  const record = serverUsersStore[target];
+  if (!record || !record.pendingVipPass) {
+    return res.status(404).json({ success: false, error: 'No pending VIP order found to cancel.' });
+  }
+
+  const pending = record.pendingVipPass;
+  const refund = Number.isFinite(Number(pending.price)) ? Math.max(0, Number(pending.price)) : 0;
+  const currentPts = typeof record.points === 'number' ? record.points : 10;
+  record.points = currentPts + refund;
+  if (Array.isArray(record.purchasedItemIds) && pending.id) {
+    record.purchasedItemIds = record.purchasedItemIds.filter((id: string) => id !== pending.id);
+  }
+  delete record.pendingVipPass;
+
+  savePersistedUsers();
+  io.to(`user:${target}`).to('admins').emit('user:coins_updated', {
+    username: target,
+    points: record.points,
+    operation: 'add',
+    amount: refund,
+    reason: 'vip_order_cancelled',
+  });
+  io.to('admins').emit('users:synced_all', sanitizeAllUsers(serverUsersStore));
+
+  return res.json({
+    success: true,
+    refunded: refund,
+    user: sanitizeUserRecord(record),
+  });
+});
+
 // --- Admin Resolve Pending VIP Order ---
 app.post('/api/users/:username/vip-order/resolve', requireAdmin, (req, res) => {
   const target = (req.params.username || '').toLowerCase();
@@ -1617,7 +1921,11 @@ app.post('/api/users/recover-local', (req, res) => {
 
 // --- Frontend Dev / Static Serving ---
 async function startServer() {
-  if (process.env.NODE_ENV !== 'production') {
+  const entryScript = (process.argv[1] || '').toLowerCase();
+  const isBundledServer = entryScript.endsWith('.cjs') || entryScript.endsWith('.js');
+  const isProduction = process.env.NODE_ENV === 'production' || isBundledServer;
+
+  if (!isProduction) {
     try {
       const { createServer: createViteServer } = await import('vite');
       const vite = await createViteServer({
@@ -1652,7 +1960,9 @@ async function startServer() {
       console.warn('Vite dev server middleware not loaded:', e);
     }
   } else {
-    const distPath = path.join(process.cwd(), 'dist');
+    const cwdDist = path.join(process.cwd(), 'dist');
+    const scriptDir = process.argv[1] ? path.dirname(path.resolve(process.argv[1])) : cwdDist;
+    const distPath = fs.existsSync(path.join(cwdDist, 'index.html')) ? cwdDist : scriptDir;
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       const indexPath = path.join(distPath, 'index.html');
@@ -1663,6 +1973,15 @@ async function startServer() {
       });
     });
   }
+
+  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    if (res.headersSent) return;
+    if (err && (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && 'body' in err))) {
+      return res.status(400).json({ success: false, error: 'Invalid JSON request payload.' });
+    }
+    console.error('⚠️ Express route error:', err?.message || err);
+    return res.status(500).json({ success: false, error: 'Internal server error.' });
+  });
 
   httpServer.on('error', (err: any) => {
     if (err.code === 'EADDRINUSE') {
@@ -1680,5 +1999,32 @@ async function startServer() {
     console.log(`🚀 Gameland Penguin Real-Time Server running on port ${PORT}`);
   });
 }
+
+let isShuttingDown = false;
+function gracefulShutdown(signal: string) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`🛑 Received ${signal}, shutting down cleanly...`);
+  clearInterval(backupScheduleTimer);
+  savePersistedUsers(false);
+  try {
+    io.close();
+  } catch {
+    // Ignore Socket.IO close errors
+  }
+  httpServer.close(() => {
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 2500).unref?.();
+}
+
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('unhandledRejection', (reason) => {
+  console.error('⚠️ Unhandled promise rejection:', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('⚠️ Uncaught server exception:', err);
+});
 
 startServer();

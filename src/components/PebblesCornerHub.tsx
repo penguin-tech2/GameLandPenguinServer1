@@ -3,7 +3,6 @@ import {
   Sparkles,
   RefreshCw,
   Smile,
-  MessageSquare,
   ChevronDown,
   ChevronUp,
   Volume2,
@@ -16,22 +15,19 @@ import {
   Pause,
   SkipForward,
   SkipBack,
-  Radio,
   Disc,
   Crown,
   Lock,
   Lightbulb,
-  Gamepad2,
-  Snowflake,
   ShoppingBag,
   ShieldAlert,
   Fish,
   Utensils,
   Award,
-  Flame,
 } from 'lucide-react';
 import { PenguinSvg } from './PenguinMascot';
 import { bgMusicEngine, MUSIC_TRACKS, TrackInfo } from '../utils/audioMusic';
+import { copyTextSafely } from '../utils/clipboard';
 import {
   UserAccount,
   awardGamePoints,
@@ -316,6 +312,7 @@ export const PebblesCornerHub: React.FC<PebblesCornerHubProps> = ({
   const [reactionQuote, setReactionQuote] = useState<string | null>(null);
   const [crumbs, setCrumbs] = useState<{ id: number; symbol: string }[]>([]);
   const [hearts, setHearts] = useState<{ id: number; left: number; delay: number }[]>([]);
+  const [feedNotice, setFeedNotice] = useState<string>('');
 
   // Update snack inventory and stats on user change or window events
   const refreshSnackStats = () => {
@@ -352,9 +349,11 @@ export const PebblesCornerHub: React.FC<PebblesCornerHubProps> = ({
 
     const result = feedPenguinSnack(currentUser || null, snack.id);
     if (!result.success) {
-      alert(result.message);
+      setFeedNotice(result.message);
+      setTimeout(() => setFeedNotice(''), 4000);
       return;
     }
+    setFeedNotice('');
 
     if (result.user && onUserUpdated) {
       onUserUpdated(result.user);
@@ -471,11 +470,13 @@ export const PebblesCornerHub: React.FC<PebblesCornerHubProps> = ({
     }
   };
 
-  const handleCopyJoke = () => {
+  const handleCopyJoke = async () => {
     const text = `🐧 Pebbles Joke: ${currentJoke.question} -> ${currentJoke.punchline}`;
-    navigator.clipboard.writeText(text);
-    setCopiedJoke(true);
-    setTimeout(() => setCopiedJoke(false), 2500);
+    const ok = await copyTextSafely(text);
+    if (ok) {
+      setCopiedJoke(true);
+      setTimeout(() => setCopiedJoke(false), 2500);
+    }
   };
 
   const handleLikeJoke = () => {
@@ -1066,6 +1067,13 @@ export const PebblesCornerHub: React.FC<PebblesCornerHubProps> = ({
                   </div>
                 </div>
               </div>
+
+              {/* Inline Feed Notice */}
+              {feedNotice && (
+                <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[11px] font-semibold">
+                  {feedNotice}
+                </div>
+              )}
 
               {/* Snacks Bag List */}
               <div className="space-y-1.5">

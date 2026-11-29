@@ -2,15 +2,10 @@ import React, { useState } from 'react';
 import {
   Sparkles,
   RefreshCw,
-  MessageSquare,
   Smile,
   ChevronDown,
   Volume2,
   VolumeX,
-  Lightbulb,
-  Gamepad2,
-  ShieldCheck,
-  Zap,
 } from 'lucide-react';
 import { PenguinSvg } from './PenguinMascot';
 

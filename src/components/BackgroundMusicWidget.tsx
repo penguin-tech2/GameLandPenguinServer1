@@ -8,7 +8,6 @@ import {
   Volume2,
   VolumeX,
   ChevronDown,
-  ChevronUp,
   Radio,
   Disc,
   Sparkles,

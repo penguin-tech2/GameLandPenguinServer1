@@ -1631,6 +1631,24 @@ export function getBuiltInGameHtml(gameSlug: string): string {
     const urlInput = document.getElementById('urlInput');
     const modeSelect = document.getElementById('modeSelect');
 
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHttpUrl(raw) {
+      try {
+        const parsed = new URL(String(raw || ''));
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : 'about:blank';
+      } catch {
+        return 'about:blank';
+      }
+    }
+
     function formatUrl(raw) {
       let trimmed = raw.trim();
       if (!trimmed) return '';
@@ -1641,12 +1659,12 @@ export function getBuiltInGameHtml(gameSlug: string): string {
           return 'https://duckduckgo.com/?q=' + encodeURIComponent(trimmed);
         }
       }
-      return trimmed;
+      return safeHttpUrl(trimmed);
     }
 
     function loadUrl(targetUrl) {
       const formatted = formatUrl(targetUrl);
-      if (!formatted) return;
+      if (!formatted || formatted === 'about:blank') return;
 
       urlInput.value = formatted;
       historyStack.push(formatted);
@@ -1666,7 +1684,7 @@ export function getBuiltInGameHtml(gameSlug: string): string {
       if (mode === 'iframe') {
         readerPanel.style.display = 'none';
         webFrame.style.display = 'block';
-        webFrame.src = url;
+        webFrame.src = safeHttpUrl(url);
       } else if (mode === 'wiki' || url.includes('wikipedia.org')) {
         webFrame.style.display = 'none';
         readerPanel.style.display = 'block';
@@ -1693,21 +1711,24 @@ export function getBuiltInGameHtml(gameSlug: string): string {
         .then(html => {
           document.getElementById('readerBody').innerHTML = html;
         })
-        .catch(err => {
-          document.getElementById('readerBody').innerHTML = '<p style="color:#ef4444;">Could not load page directly. <a href="' + url + '" target="_blank">Open in new tab</a></p>';
+        .catch(() => {
+          const safeHref = escapeHtml(safeHttpUrl(url));
+          document.getElementById('readerBody').innerHTML = '<p style="color:#ef4444;">Could not load page directly. <a href="' + safeHref + '" target="_blank" rel="noopener noreferrer">Open in new tab</a></p>';
         });
     }
 
     function fetchCleanReaderProxy(url) {
+      const safeHref = escapeHtml(safeHttpUrl(url));
+      const safeLabel = escapeHtml(url);
       document.getElementById('readerTitle').innerText = 'Clean Reader Proxy';
       document.getElementById('readerUrl').innerText = url;
       document.getElementById('readerBody').innerHTML =
         '<div style="background:#1e293b; padding:20px; border-radius:12px; border:1px solid #334155;">' +
         '<h2 style="color:#38bdf8; margin-bottom:10px;">Web Reader View</h2>' +
-        '<p>Browsing target: <b>' + url + '</b></p>' +
+        '<p>Browsing target: <b>' + safeLabel + '</b></p>' +
         '<p style="margin-top:12px; color:#94a3b8;">If the target site blocks direct iframe framing (X-Frame-Options), switch to <b>iFrame Proxy Mode</b> or use the built-in search shortcut below:</p>' +
         '<div style="margin-top:16px; display:flex; gap:10px;">' +
-        '<a href="' + url + '" target="_blank" style="background:#38bdf8; color:#0f172a; padding:8px 16px; border-radius:6px; font-weight:bold; text-decoration:none;">Open Direct Link ↗</a>' +
+        '<a href="' + safeHref + '" target="_blank" rel="noopener noreferrer" style="background:#38bdf8; color:#0f172a; padding:8px 16px; border-radius:6px; font-weight:bold; text-decoration:none;">Open Direct Link ↗</a>' +
         '<button onclick="switchModeToIframe()" style="background:#334155; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer;">Try iFrame Embed</button>' +
         '</div>' +
         '</div>';
@@ -1912,6 +1933,15 @@ export function getBuiltInGameHtml(gameSlug: string): string {
   </div>
 
   <script>
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function searchWiki() {
       const q = document.getElementById('query').value.trim();
       if (!q) return;
@@ -1927,24 +1957,39 @@ export function getBuiltInGameHtml(gameSlug: string): string {
             data.query.search.forEach(item => {
               const card = document.createElement('div');
               card.className = 'card';
-              card.innerHTML =
-                '<div class="card-title">' + item.title + '</div>' +
-                '<div class="card-snippet">' + item.snippet + '...</div>' +
-                '<span class="card-link" onclick="loadArticle(\'' + item.title.replace(/'/g, "\\'") + '\')">Read Full Article Proxy →</span>';
+
+              const titleEl = document.createElement('div');
+              titleEl.className = 'card-title';
+              titleEl.textContent = item.title || '';
+
+              const snippetEl = document.createElement('div');
+              snippetEl.className = 'card-snippet';
+              const tmp = document.createElement('div');
+              tmp.innerHTML = item.snippet || '';
+              snippetEl.textContent = (tmp.textContent || '') + '...';
+
+              const linkEl = document.createElement('span');
+              linkEl.className = 'card-link';
+              linkEl.textContent = 'Read Full Article Proxy →';
+              linkEl.addEventListener('click', () => loadArticle(item.title || ''));
+
+              card.appendChild(titleEl);
+              card.appendChild(snippetEl);
+              card.appendChild(linkEl);
               resultsDiv.appendChild(card);
             });
           } else {
             resultsDiv.innerHTML = '<p style="color:#ef4444; text-align:center;">No search results found.</p>';
           }
         })
-        .catch(err => {
+        .catch(() => {
           resultsDiv.innerHTML = '<p style="color:#ef4444; text-align:center;">Search request failed.</p>';
         });
     }
 
     function loadArticle(title) {
       const resultsDiv = document.getElementById('results');
-      resultsDiv.innerHTML = '<p style="color:#38bdf8; text-align:center;">Loading article: <b>' + title + '</b>...</p>';
+      resultsDiv.innerHTML = '<p style="color:#38bdf8; text-align:center;">Loading article: <b>' + escapeHtml(title) + '</b>...</p>';
 
       fetch('https://en.wikipedia.org/api/rest_v1/page/html/' + encodeURIComponent(title))
         .then(res => res.text())
@@ -1952,6 +1997,9 @@ export function getBuiltInGameHtml(gameSlug: string): string {
           resultsDiv.innerHTML =
             '<button onclick="searchWiki()" style="background:#334155; color:#fff; border:none; padding:8px 16px; border-radius:8px; margin-bottom:16px; cursor:pointer;">← Back to Results</button>' +
             '<div class="card" style="line-height:1.6; color:#e2e8f0;">' + html + '</div>';
+        })
+        .catch(() => {
+          resultsDiv.innerHTML = '<p style="color:#ef4444; text-align:center;">Unable to load article.</p>';
         });
     }
   </script>

@@ -1,7 +1,7 @@
 import { Game, GameFeedback } from '../types';
 import rawGames from './games.json';
 import { getBuiltInGameHtml } from './gameTemplates';
-import { awardGamePoints, getUserPoints, setUserPointsBalance, grantAdminPointsToUser } from '../utils/auth';
+import { getUserPoints, setUserPointsBalance } from '../utils/auth';
 
 const FAVORITES_KEY = 'unblocked_favorites_v1';
 const RECENT_KEY = 'unblocked_recent_v1';

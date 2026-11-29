@@ -1,21 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   X,
   ShoppingBag,
   Crown,
   Sparkles,
   Zap,
-  Gem,
   Award,
   Check,
   Flame,
   Gift,
-  HelpCircle,
   Coins,
   ShieldCheck,
-  User,
   Clock,
-  RefreshCw,
   Loader2,
   CheckCircle2,
   Fish,
@@ -364,7 +360,7 @@ export const StoreModal: React.FC<StoreModalProps> = ({
 
     if (result.success) {
       setFeedback({ type: 'success', message: result.message });
-      onUserUpdated(result.user);
+      onUserUpdated(result.user ?? null);
     } else {
       setFeedback({ type: 'error', message: result.message });
     }
@@ -377,7 +373,7 @@ export const StoreModal: React.FC<StoreModalProps> = ({
       setIsProcessingAction(false);
       if (res.success) {
         setFeedback({ type: 'success', message: res.message });
-        onUserUpdated(res.user);
+        onUserUpdated(res.user ?? null);
       } else {
         setFeedback({ type: 'error', message: res.message });
       }
@@ -391,7 +387,7 @@ export const StoreModal: React.FC<StoreModalProps> = ({
       setIsProcessingAction(false);
       if (res.success) {
         setFeedback({ type: 'success', message: res.message });
-        onUserUpdated(res.user);
+        onUserUpdated(res.user ?? null);
       } else {
         setFeedback({ type: 'error', message: res.message });
       }

@@ -4,25 +4,18 @@ import {
   ThumbsUp,
   Bell,
   BellRing,
-  Calendar,
   Sparkles,
   Flame,
   CheckCircle2,
   Clock,
-  Send,
-  Tag,
-  Check,
   Zap,
-  Layers,
   Search
 } from 'lucide-react';
 import {
-  UpcomingGame,
   getUpcomingGames,
   toggleUpvoteUpcoming,
   toggleSubscribeUpcoming
 } from '../data/comingSoonData';
-import { CategoryType } from '../types';
 
 interface ComingSoonSectionProps {
   onOpenSuggestForm?: () => void;

@@ -5,12 +5,10 @@ import {
   Gift,
   Megaphone,
   Snowflake,
-  ShieldCheck,
   X,
   Sliders,
   Clock,
   Sparkles,
-  Check,
 } from 'lucide-react';
 import { UserAccount } from '../utils/auth';
 import {

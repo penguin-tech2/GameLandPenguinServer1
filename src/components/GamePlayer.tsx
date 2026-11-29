@@ -12,7 +12,6 @@ import {
   Check,
   Gamepad2,
   Trophy,
-  Coins,
   MessageSquare,
 } from 'lucide-react';
 import { Game } from '../types';
@@ -24,6 +23,7 @@ import { GameFeedbackModal } from './GameFeedbackModal';
 import { MusicLoungePlayer } from './MusicLoungePlayer';
 import { UserAccount, getCurrentSessionUser } from '../utils/auth';
 import { recordGameLaunch, addPlaytimeMinutes } from '../utils/trophies';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface GamePlayerProps {
   game: Game;
@@ -126,10 +126,12 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
     }
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyLink = async () => {
+    const ok = await copyTextSafely(window.location.href);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleReport = () => {

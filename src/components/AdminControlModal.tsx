@@ -19,39 +19,27 @@ import {
   UserPlus,
   Settings,
   Rocket,
-  Flame,
   Zap,
   Star,
   MessageSquare,
   Clock,
-  Edit2,
   Activity,
   Check,
   Ban,
   Filter,
   Crown,
-  Award,
   Mail,
   FileSpreadsheet,
   ExternalLink,
-  Inbox,
-  MessageSquareQuote,
-  CheckCircle,
   Copy,
   Send,
   Coins,
-  Snowflake,
   Gift,
   Sliders,
   Database,
   Upload,
   FolderDown,
-  TrendingUp,
   RefreshCw,
-  Layers,
-  ShieldAlert,
-  Timer,
-  UserX,
   Radio,
   Wifi,
   WifiOff,
@@ -72,11 +60,8 @@ import {
   getSiteAnnouncement,
   setSiteAnnouncement,
   formatPlayCount,
-  toggleGameFlag,
-  updateGameDetails,
   getAuditLogs,
   addAuditLog,
-  clearAuditLogs,
   getSiteConfig,
   saveSiteConfig,
   getGameSuggestions,
@@ -88,7 +73,6 @@ import {
   getGameFeedbackList,
   adminProcessFeedback,
   deleteGameFeedback,
-  AuditLog,
   SiteConfig,
   GameSuggestion,
   ContactSubmission,
@@ -103,7 +87,6 @@ import {
 import {
   getAllUserRecords,
   getCurrentSessionUser,
-  deleteUserAccount,
   updateUserPassword,
   toggleUserAdminStatus,
   registerAccountAsync,
@@ -134,7 +117,6 @@ import {
 } from '../utils/auth';
 import {
   resetAllLeaderboardsToZero,
-  resetGameLeaderboardToZero,
 } from '../utils/leaderboards';
 import {
   OnlineUserInfo,
@@ -144,7 +126,13 @@ import {
   RealtimeSyncStatus,
   AdminPingSummary,
   triggerAdminPingSync,
+  ServerBackupSnapshotInfo,
+  downloadServerRegistryBackup,
+  fetchServerBackupSnapshots,
+  triggerServerDiskSnapshot,
+  downloadServerDiskSnapshot,
 } from '../utils/socketClient';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface AdminControlModalProps {
   isOpen: boolean;
@@ -176,14 +164,13 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   const [feedbackList, setFeedbackList] = useState<GameFeedback[]>([]);
   const [feedbackFilter, setFeedbackFilter] = useState<'all' | 'pending' | 'reviewed' | 'rewarded'>('pending');
   const [feedbackSearch, setFeedbackSearch] = useState('');
-  const [grantBonusInputs, setGrantBonusInputs] = useState<Record<string, number>>({});
-  const [grantNoteInputs, setGrantNoteInputs] = useState<Record<string, string>>({});
+  const [grantBonusInputs] = useState<Record<string, number>>({});
+  const [grantNoteInputs] = useState<Record<string, string>>({});
 
   // Games state
   const [allGamesList, setAllGamesList] = useState<Game[]>([]);
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
   const [gameSearch, setGameSearch] = useState('');
-  const [editingGame, setEditingGame] = useState<Game | null>(null);
 
   // Community Suggestions Sheet state
   const [suggestionsList, setSuggestionsList] = useState<GameSuggestion[]>([]);
@@ -248,10 +235,6 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   const [passMaxCount, setPassMaxCountState] = useState<number>(getPassLimitMaxCount());
   const [devicePassBlocked, setDevicePassBlocked] = useState<boolean>(hasDeviceUsedTestAccount());
 
-  // Audit Logs & Analytics state
-  const [auditLogsList, setAuditLogsList] = useState<AuditLog[]>([]);
-  const [auditCategoryFilter, setAuditCategoryFilter] = useState<'all' | 'games' | 'users' | 'system' | 'broadcast'>('all');
-
   // Site Config state
   const [siteConfigState, setSiteConfigState] = useState<SiteConfig>(getSiteConfig());
   const [configSaved, setConfigSaved] = useState(false);
@@ -269,6 +252,23 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   const [pingSummary, setPingSummary] = useState<AdminPingSummary | null>(null);
   const [pingError, setPingError] = useState<string | null>(null);
 
+  // Authenticated Server Registry Backup & Disk Snapshots (backups/ folder)
+  const [serverBackupDownloading, setServerBackupDownloading] = useState(false);
+  const [serverBackupsLoading, setServerBackupsLoading] = useState(false);
+  const [serverSnapshotCreating, setServerSnapshotCreating] = useState(false);
+  const [serverSnapshots, setServerSnapshots] = useState<ServerBackupSnapshotInfo[]>([]);
+  const [serverBackupMeta, setServerBackupMeta] = useState<{ intervalHours: number; maxSnapshots: number } | null>(null);
+  const [serverBackupNotice, setServerBackupNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // In-modal confirmation dialog state (replaces window.confirm)
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    danger?: boolean;
+    onConfirm: () => void;
+  } | null>(null);
+
   // Load Data
   const refreshData = () => {
     const games = getAllGames(true); // include hidden
@@ -279,7 +279,6 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
     setSuggestionsList(getGameSuggestions());
     setContactList(getContactSubmissions());
     setFeedbackList(getGameFeedbackList());
-    setAuditLogsList(getAuditLogs());
     setSiteConfigState(getSiteConfig());
     setPassOverrideActive(isPassLimitOverrideActive());
     setPassMaxCountState(getPassLimitMaxCount());
@@ -359,13 +358,18 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   };
 
   const handlePromoteAllToVip = () => {
-    if (confirm('Promote ALL registered user accounts to VIP Gold status?')) {
-      promoteAllUsersToVip('Gold');
-      addAuditLog('users', 'Promoted ALL user accounts to VIP Gold status');
-      setUserMsg('All registered user accounts have been upgraded to VIP Gold! 👑');
-      refreshData();
-      setTimeout(() => setUserMsg(''), 4000);
-    }
+    setConfirmDialog({
+      title: 'Promote All Users to VIP Gold',
+      message: 'Promote ALL registered user accounts to VIP Gold status?',
+      confirmLabel: 'Promote All',
+      onConfirm: () => {
+        promoteAllUsersToVip('Gold');
+        addAuditLog('users', 'Promoted ALL user accounts to VIP Gold status');
+        setUserMsg('All registered user accounts have been upgraded to VIP Gold! 👑');
+        refreshData();
+        setTimeout(() => setUserMsg(''), 4000);
+      },
+    });
   };
 
   const handleGenerateVipAccount = (tier: 'Gold' | 'Diamond' | 'Platinum' = 'Gold') => {
@@ -386,14 +390,20 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   };
 
   const handleRejectVipOrder = (targetUsername: string) => {
-    if (confirm(`Reject VIP pass order for user "${targetUsername}" and refund their points?`)) {
-      if (adminRejectVipOrderByUsername(targetUsername)) {
-        addAuditLog('users', `Admin rejected VIP pass order for ${targetUsername} and refunded points`);
-        setUserMsg(`Rejected VIP order for "${targetUsername}". Points refunded!`);
-        refreshData();
-        setTimeout(() => setUserMsg(''), 4000);
-      }
-    }
+    setConfirmDialog({
+      title: 'Reject VIP Order',
+      message: `Reject VIP pass order for user "${targetUsername}" and refund their points?`,
+      confirmLabel: 'Reject & Refund',
+      danger: true,
+      onConfirm: () => {
+        if (adminRejectVipOrderByUsername(targetUsername)) {
+          addAuditLog('users', `Admin rejected VIP pass order for ${targetUsername} and refunded points`);
+          setUserMsg(`Rejected VIP order for "${targetUsername}". Points refunded!`);
+          refreshData();
+          setTimeout(() => setUserMsg(''), 4000);
+        }
+      },
+    });
   };
 
   const handleAdjustPoints = (username: string, delta: number) => {
@@ -408,13 +418,18 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   };
 
   const handleMassAirdrop = (amount: number) => {
-    if (confirm(`Airdrop 🪙 +${amount} PTS bonus to ALL registered accounts?`)) {
-      const count = grantMassPointBonus(amount);
-      addAuditLog('users', `Airdropped +${amount} PTS bonus to ${count} registered users`);
-      setUserMsg(`🎉 Mass Airdrop Successful! Granted +${amount} PTS to ${count} user accounts!`);
-      refreshData();
-      setTimeout(() => setUserMsg(''), 4000);
-    }
+    setConfirmDialog({
+      title: 'Confirm Mass Airdrop',
+      message: `Airdrop 🪙 +${amount} PTS bonus to ALL registered accounts?`,
+      confirmLabel: `Airdrop +${amount} PTS`,
+      onConfirm: () => {
+        const count = grantMassPointBonus(amount);
+        addAuditLog('users', `Airdropped +${amount} PTS bonus to ${count} registered users`);
+        setUserMsg(`🎉 Mass Airdrop Successful! Granted +${amount} PTS to ${count} user accounts!`);
+        refreshData();
+        setTimeout(() => setUserMsg(''), 4000);
+      },
+    });
   };
 
   const handleExportJsonBackup = () => {
@@ -443,6 +458,78 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
     addAuditLog('system', 'Exported full JSON site system database backup');
     setUserMsg('Downloaded full JSON site backup!');
     setTimeout(() => setUserMsg(''), 3000);
+  };
+
+  const loadServerBackups = async () => {
+    if (!getRealtimeSyncStatus().hasToken) return;
+    setServerBackupsLoading(true);
+    const res = await fetchServerBackupSnapshots();
+    setServerBackupsLoading(false);
+    if (res.success && res.snapshots) {
+      setServerSnapshots(res.snapshots);
+      setServerBackupMeta({
+        intervalHours: res.intervalHours || 4,
+        maxSnapshots: res.maxSnapshots || 24,
+      });
+    }
+  };
+
+  const handleDownloadServerRegistryBackup = async () => {
+    if (serverBackupDownloading) return;
+    setServerBackupDownloading(true);
+    setServerBackupNotice(null);
+    const res = await downloadServerRegistryBackup();
+    setServerBackupDownloading(false);
+    if (res.success) {
+      addAuditLog('system', `Downloaded authenticated server users_registry_data.json backup (${res.accountCount || 0} accounts)`);
+      setServerBackupNotice({
+        type: 'success',
+        text: `Downloaded users_registry_data.json (${res.accountCount || 0} accounts with encrypted passwordHash entries).`,
+      });
+    } else {
+      setServerBackupNotice({
+        type: 'error',
+        text: res.error || 'Failed to download server registry backup.',
+      });
+    }
+  };
+
+  const handleCreateServerSnapshot = async () => {
+    if (serverSnapshotCreating) return;
+    setServerSnapshotCreating(true);
+    setServerBackupNotice(null);
+    const res = await triggerServerDiskSnapshot();
+    setServerSnapshotCreating(false);
+    if (res.success) {
+      if (res.snapshots) setServerSnapshots(res.snapshots);
+      addAuditLog('system', `Created server disk backup snapshot in backups/: ${res.snapshot?.filename || ''}`);
+      setServerBackupNotice({
+        type: 'success',
+        text: `Saved snapshot ${res.snapshot?.filename || ''} to backups/ on server.`,
+      });
+    } else {
+      setServerBackupNotice({
+        type: 'error',
+        text: res.error || 'Failed to save server disk snapshot.',
+      });
+    }
+  };
+
+  const handleDownloadServerSnapshot = async (filename: string) => {
+    setServerBackupNotice(null);
+    const res = await downloadServerDiskSnapshot(filename);
+    if (res.success) {
+      addAuditLog('system', `Downloaded server snapshot backups/${filename}`);
+      setServerBackupNotice({
+        type: 'success',
+        text: `Downloaded ${filename} (drop-in users_registry_data.json format).`,
+      });
+    } else {
+      setServerBackupNotice({
+        type: 'error',
+        text: res.error || `Failed to download ${filename}.`,
+      });
+    }
   };
 
   const handleExportUsersCsv = () => {
@@ -583,8 +670,9 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
         refreshData();
         setUserMsg('✅ Successfully restored site database from JSON backup!');
         setTimeout(() => setUserMsg(''), 4000);
-      } catch (err) {
-        alert('Failed to parse JSON backup file. Please ensure it is a valid GameLand backup.');
+      } catch (_err) {
+        setUserMsg('Failed to parse JSON backup file. Please ensure it is a valid GameLand backup.');
+        setTimeout(() => setUserMsg(''), 5000);
       }
     };
     reader.readAsText(file);
@@ -650,10 +738,16 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   };
 
   const handleDeleteUpcomingGame = (id: string, title: string) => {
-    if (confirm(`Remove upcoming game "${title}"?`)) {
-      deleteUpcomingGame(id);
-      refreshData();
-    }
+    setConfirmDialog({
+      title: 'Remove Upcoming Game',
+      message: `Remove upcoming game "${title}"?`,
+      confirmLabel: 'Remove',
+      danger: true,
+      onConfirm: () => {
+        deleteUpcomingGame(id);
+        refreshData();
+      },
+    });
   };
 
   // Suggestion Handlers
@@ -680,12 +774,18 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   };
 
   const handleDeleteFeedback = (id: string) => {
-    if (confirm('Delete this game feedback entry?')) {
-      deleteGameFeedback(id);
-      refreshData();
-      setUserMsg('Deleted feedback entry');
-      setTimeout(() => setUserMsg(''), 3000);
-    }
+    setConfirmDialog({
+      title: 'Delete Feedback Entry',
+      message: 'Delete this game feedback entry?',
+      confirmLabel: 'Delete',
+      danger: true,
+      onConfirm: () => {
+        deleteGameFeedback(id);
+        refreshData();
+        setUserMsg('Deleted feedback entry');
+        setTimeout(() => setUserMsg(''), 3000);
+      },
+    });
   };
 
   const handleDeleteSuggestion = (id: string) => {
@@ -718,7 +818,7 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   };
 
   const handleCopyAdminEmail = () => {
-    navigator.clipboard.writeText('ishaany83@gmail.com');
+    void copyTextSafely('ishaany83@gmail.com');
     setCopiedEmailMsg(true);
     setTimeout(() => setCopiedEmailMsg(false), 2000);
   };
@@ -804,7 +904,10 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
         if (list) setOnlineUsersList(list);
       });
     }
-  }, [isOpen, activeTab]);
+    if (isOpen && activeTab === 'backup_export' && realtimeStatus.hasToken) {
+      loadServerBackups();
+    }
+  }, [isOpen, activeTab, realtimeStatus.hasToken]);
 
   const handleManualSyncNow = async () => {
     if (isSyncingNow) return;
@@ -918,33 +1021,50 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
 
   // Delete Game
   const handleDeleteGame = (id: string) => {
-    if (confirm('Are you sure you want to remove this game from GameLand?')) {
-      deleteGame(id);
-      refreshData();
-      onGamesUpdated();
-    }
+    setConfirmDialog({
+      title: 'Remove Game',
+      message: 'Are you sure you want to remove this game from GameLand?',
+      confirmLabel: 'Remove Game',
+      danger: true,
+      onConfirm: () => {
+        deleteGame(id);
+        refreshData();
+        onGamesUpdated();
+      },
+    });
   };
 
   const handleRemoveAllGames = () => {
-    if (confirm('Are you sure you want to remove ALL games from the portal?')) {
-      removeAllGames();
-      addAuditLog('games', 'Admin removed all games from portal');
-      setUserMsg('All games have been removed from the portal.');
-      refreshData();
-      onGamesUpdated();
-      setTimeout(() => setUserMsg(''), 4000);
-    }
+    setConfirmDialog({
+      title: 'Remove All Games',
+      message: 'Are you sure you want to remove ALL games from the portal?',
+      confirmLabel: 'Remove All',
+      danger: true,
+      onConfirm: () => {
+        removeAllGames();
+        addAuditLog('games', 'Admin removed all games from portal');
+        setUserMsg('All games have been removed from the portal.');
+        refreshData();
+        onGamesUpdated();
+        setTimeout(() => setUserMsg(''), 4000);
+      },
+    });
   };
 
   const handleRestoreDefaultGames = () => {
-    if (confirm('Restore default built-in games to the catalog?')) {
-      restoreDefaultGames();
-      addAuditLog('games', 'Admin restored default built-in games');
-      setUserMsg('Default built-in games catalog restored!');
-      refreshData();
-      onGamesUpdated();
-      setTimeout(() => setUserMsg(''), 4000);
-    }
+    setConfirmDialog({
+      title: 'Restore Default Games',
+      message: 'Restore default built-in games to the catalog?',
+      confirmLabel: 'Restore Defaults',
+      onConfirm: () => {
+        restoreDefaultGames();
+        addAuditLog('games', 'Admin restored default built-in games');
+        setUserMsg('Default built-in games catalog restored!');
+        refreshData();
+        onGamesUpdated();
+        setTimeout(() => setUserMsg(''), 4000);
+      },
+    });
   };
 
   // Edit Play Count
@@ -959,11 +1079,6 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
   const handleToggleAdmin = (username: string) => {
     toggleUserAdminStatus(username);
     refreshData();
-  };
-
-  const handleDeleteUser = (_username: string) => {
-    setUserMsg(`Account deletion is permanently disabled. All accounts are saved in the backend and can never be deleted.`);
-    setTimeout(() => setUserMsg(''), 3500);
   };
 
   const handleConfirmBanUser = async (e: React.FormEvent) => {
@@ -1065,7 +1180,10 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
     const a = document.createElement('a');
     a.href = url;
     a.download = `gameland-admin-backup-${Date.now()}.json`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const totalPlaysAllGames = allGamesList.reduce((acc, g) => acc + (g.playCount || 0), 0);
@@ -1438,6 +1556,23 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
               </div>
             )}
           </div>
+
+          {userMsg && (
+            <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>{userMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUserMsg('')}
+                className="text-amber-300/70 hover:text-amber-200 px-1.5 py-0.5 rounded"
+                aria-label="Dismiss notice"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* TAB 1: OVERVIEW & ANNOUNCEMENTS */}
           {activeTab === 'overview' && (
@@ -2481,8 +2616,9 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                                 <span>{item.email}</span>
                                 <button
                                   onClick={() => {
-                                    navigator.clipboard.writeText(item.email);
-                                    alert(`Copied email ${item.email}`);
+                                    void copyTextSafely(item.email);
+                                    setUserMsg(`Copied email ${item.email}`);
+                                    setTimeout(() => setUserMsg(''), 2500);
                                   }}
                                   className="p-0.5 hover:text-white transition-colors"
                                   title="Copy email address"
@@ -3200,13 +3336,6 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                 </button>
               </div>
 
-              {userMsg && (
-                <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span>{userMsg}</span>
-                </div>
-              )}
-
               {/* Create User Form */}
               {showAddUserForm && (
                 <form
@@ -3731,18 +3860,42 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
               <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
                 <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
                   <Download className="w-4 h-4 text-cyan-400" />
-                  <span>Database JSON Backup</span>
+                  <span>Database JSON Backups</span>
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Export complete JSON snapshot of all games, custom entries, play counts, and user databases.
+                  Download a sanitized browser snapshot or fetch the authoritative server{' '}
+                  <code className="text-emerald-300">users_registry_data.json</code> file containing encrypted password hashes.
                 </p>
-                <button
-                  onClick={handleExportBackup}
-                  className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition-colors flex items-center gap-2"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Download Backup JSON</span>
-                </button>
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleDownloadServerRegistryBackup}
+                    disabled={serverBackupDownloading || !realtimeStatus.hasToken}
+                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 text-xs font-black transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>
+                      {serverBackupDownloading ? 'Downloading...' : 'Download Server users_registry_data.json'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportBackup}
+                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download Browser Snapshot (No Passwords)</span>
+                  </button>
+                </div>
+                {serverBackupNotice && (
+                  <p
+                    className={`text-xs font-medium ${
+                      serverBackupNotice.type === 'success' ? 'text-emerald-300' : 'text-rose-300'
+                    }`}
+                  >
+                    {serverBackupNotice.text}
+                  </p>
+                )}
               </div>
 
               {/* Data & Score Reset Controls Card */}
@@ -3762,14 +3915,20 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                 <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     onClick={() => {
-                      if (confirm('Are you sure you want to reset all play counts to 0 across all games?')) {
-                        resetAllPlayCounts();
-                        addAuditLog('games', 'Admin reset all play counts to 0');
-                        refreshData();
-                        onGamesUpdated();
-                        setUserMsg('All game play counts reset to 0!');
-                        setTimeout(() => setUserMsg(''), 3000);
-                      }
+                      setConfirmDialog({
+                        title: 'Reset All Play Counts',
+                        message: 'Are you sure you want to reset all play counts to 0 across all games?',
+                        confirmLabel: 'Reset Play Counts',
+                        danger: true,
+                        onConfirm: () => {
+                          resetAllPlayCounts();
+                          addAuditLog('games', 'Admin reset all play counts to 0');
+                          refreshData();
+                          onGamesUpdated();
+                          setUserMsg('All game play counts reset to 0!');
+                          setTimeout(() => setUserMsg(''), 3000);
+                        },
+                      });
                     }}
                     className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-black transition-colors border border-amber-500/30 flex items-center gap-2 shadow-sm"
                     id="admin-reset-play-counts-btn"
@@ -3780,13 +3939,19 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
 
                   <button
                     onClick={() => {
-                      if (confirm('Are you sure you want to reset ALL high scores to 0 across all games on the platform?')) {
-                        resetAllLeaderboardsToZero();
-                        addAuditLog('system', 'Admin reset all game leaderboards & high scores to 0');
-                        setUserMsg('All leaderboard high scores across all games have been reset to 0! 🏆');
-                        refreshData();
-                        setTimeout(() => setUserMsg(''), 4000);
-                      }
+                      setConfirmDialog({
+                        title: 'Reset All High Scores',
+                        message: 'Are you sure you want to reset ALL high scores to 0 across all games on the platform?',
+                        confirmLabel: 'Reset High Scores',
+                        danger: true,
+                        onConfirm: () => {
+                          resetAllLeaderboardsToZero();
+                          addAuditLog('system', 'Admin reset all game leaderboards & high scores to 0');
+                          setUserMsg('All leaderboard high scores across all games have been reset to 0! 🏆');
+                          refreshData();
+                          setTimeout(() => setUserMsg(''), 4000);
+                        },
+                      });
                     }}
                     className="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-black transition-colors border border-rose-500/40 flex items-center gap-2 shadow-sm"
                     id="admin-reset-high-scores-btn"
@@ -3797,15 +3962,21 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
 
                   <button
                     onClick={() => {
-                      if (confirm('Reset custom games and restore defaults?')) {
-                        localStorage.removeItem('gameland_hidden_games_v1');
-                        localStorage.removeItem('gameland_custom_games_v1');
-                        addAuditLog('games', 'Admin reset custom game catalog');
-                        refreshData();
-                        onGamesUpdated();
-                        setUserMsg('Custom game catalog restored to defaults!');
-                        setTimeout(() => setUserMsg(''), 3000);
-                      }
+                      setConfirmDialog({
+                        title: 'Reset Game Catalog',
+                        message: 'Reset custom games and restore defaults?',
+                        confirmLabel: 'Restore Defaults',
+                        danger: true,
+                        onConfirm: () => {
+                          localStorage.removeItem('gameland_hidden_games_v1');
+                          localStorage.removeItem('gameland_custom_games_v1');
+                          addAuditLog('games', 'Admin reset custom game catalog');
+                          refreshData();
+                          onGamesUpdated();
+                          setUserMsg('Custom game catalog restored to defaults!');
+                          setTimeout(() => setUserMsg(''), 3000);
+                        },
+                      });
                     }}
                     className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-colors border border-slate-700"
                     id="admin-reset-catalog-btn"
@@ -3842,7 +4013,8 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                     onClick={() => {
                       resetAllTestAccountsAdmin();
                       refreshData();
-                      alert('All test account passes have been reset to unused status!');
+                      setUserMsg('All test account passes have been reset to unused status!');
+                      setTimeout(() => setUserMsg(''), 4000);
                     }}
                     className="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold transition-colors border border-emerald-500/40"
                   >
@@ -3852,7 +4024,9 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                   <button
                     onClick={() => {
                       resetDeviceTestAccountFlag();
-                      alert('Cleared local device test account lock. You can claim/use another test pass on this browser.');
+                      setDevicePassBlocked(false);
+                      setUserMsg('Cleared local device test account lock. You can claim/use another test pass on this browser.');
+                      setTimeout(() => setUserMsg(''), 4000);
                     }}
                     className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-colors border border-slate-700"
                   >
@@ -4002,13 +4176,18 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      if (confirm('Promote ALL registered user accounts to Gold VIP level?')) {
-                        promoteAllUsersToVip();
-                        addAuditLog('users', 'Promoted all registered users to VIP Gold');
-                        setUserMsg('🎉 Promoted ALL users to Gold VIP!');
-                        refreshData();
-                        setTimeout(() => setUserMsg(''), 4000);
-                      }
+                      setConfirmDialog({
+                        title: 'Promote All Accounts to VIP Gold',
+                        message: 'Promote ALL registered user accounts to Gold VIP level?',
+                        confirmLabel: 'Promote All',
+                        onConfirm: () => {
+                          promoteAllUsersToVip();
+                          addAuditLog('users', 'Promoted all registered users to VIP Gold');
+                          setUserMsg('🎉 Promoted ALL users to Gold VIP!');
+                          refreshData();
+                          setTimeout(() => setUserMsg(''), 4000);
+                        },
+                      });
                     }}
                     className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition-all"
                   >
@@ -4042,6 +4221,140 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                 </div>
               </div>
 
+              {/* Authoritative Server Registry Backup & Scheduled Disk Backups */}
+              <div className="p-5 rounded-2xl bg-slate-900 border border-emerald-500/40 space-y-4 shadow-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-sm font-extrabold text-white">
+                          Authoritative Server Registry Backup (users_registry_data.json)
+                        </h4>
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider">
+                          Encrypted Hashes Included
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 mt-1">
+                        Exports the live server dictionary with encrypted{' '}
+                        <code className="text-emerald-300">passwordHash</code> entries intact in exact{' '}
+                        <code className="text-emerald-300">users_registry_data.json</code> format. To update your server
+                        manually, replace <code className="text-slate-200">users_registry_data.json</code> in your
+                        server folder and restart the server.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadServerRegistryBackup}
+                    disabled={serverBackupDownloading || !realtimeStatus.hasToken}
+                    className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-black text-xs transition-all shadow-md flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>
+                      {serverBackupDownloading ? 'Downloading...' : 'Download users_registry_data.json'}
+                    </span>
+                  </button>
+                </div>
+
+                {!realtimeStatus.hasToken && (
+                  <div className="p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-xs text-amber-200 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      Reconnect your Admin live server session (Users tab) before downloading encrypted server backups.
+                    </span>
+                  </div>
+                )}
+
+                {serverBackupNotice && (
+                  <div
+                    className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+                      serverBackupNotice.type === 'success'
+                        ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                        : 'bg-rose-950/50 border-rose-500/40 text-rose-200'
+                    }`}
+                  >
+                    {serverBackupNotice.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                    )}
+                    <span>{serverBackupNotice.text}</span>
+                  </div>
+                )}
+
+                {/* Scheduled Disk Backups (backups/ folder) */}
+                <div className="pt-3 border-t border-slate-800 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs text-slate-300">
+                      <Clock className="w-4 h-4 text-emerald-400" />
+                      <span className="font-bold text-white">Scheduled Disk Backups (backups/ folder)</span>
+                      <span className="text-slate-400">
+                        {serverBackupMeta
+                          ? `Every ${serverBackupMeta.intervalHours}h • Keeps newest ${serverBackupMeta.maxSnapshots} snapshots`
+                          : 'Auto-saves every 4h • Keeps newest 24 snapshots'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={loadServerBackups}
+                        disabled={serverBackupsLoading || !realtimeStatus.hasToken}
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${serverBackupsLoading ? 'animate-spin' : ''}`} />
+                        <span>Refresh</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCreateServerSnapshot}
+                        disabled={serverSnapshotCreating || !realtimeStatus.hasToken}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-50 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Database className="w-3.5 h-3.5" />
+                        <span>{serverSnapshotCreating ? 'Saving...' : 'Save Snapshot Now'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {serverSnapshots.length > 0 ? (
+                    <div className="max-h-44 overflow-y-auto rounded-xl bg-slate-950 border border-slate-800 divide-y divide-slate-800/80">
+                      {serverSnapshots.map((snap) => (
+                        <div
+                          key={snap.filename}
+                          className="px-3 py-2 flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-mono text-slate-200 truncate">{snap.filename}</div>
+                            <div className="text-[11px] text-slate-400">
+                              {new Date(snap.createdAt).toLocaleString()} • {snap.accountCount} accounts •{' '}
+                              {Math.max(1, Math.round(snap.sizeBytes / 1024))} KB
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadServerSnapshot(snap.filename)}
+                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">
+                      {realtimeStatus.hasToken
+                        ? 'No disk snapshots listed yet — click Save Snapshot Now or wait for the next scheduled run.'
+                        : 'Connect to the backend server as Admin to view and download automatic backups/ snapshots.'}
+                    </p>
+                  )}
+                </div>
+              </div>
+
               {/* JSON Full Backup Download Card */}
               <div className="p-5 rounded-2xl bg-slate-900 border border-cyan-500/30 space-y-3 shadow-xl">
                 <div className="flex items-center justify-between">
@@ -4050,9 +4363,9 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
                       <FolderDown className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-extrabold text-white">Full Platform JSON System Backup</h4>
+                      <h4 className="text-sm font-extrabold text-white">Full Platform JSON System Backup (Sanitized)</h4>
                       <p className="text-xs text-slate-400">
-                        Includes all accounts, points balances, custom games, VIP orders, game feedback, and audit logs.
+                        Includes browser games, suggestions, feedback, audit logs, and user profiles with passwords redacted.
                       </p>
                     </div>
                   </div>
@@ -4299,6 +4612,54 @@ export const AdminControlModal: React.FC<AdminControlModalProps> = ({
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {confirmDialog && (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+            <div className="p-4 px-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+              <h4 className="text-sm font-black text-white flex items-center gap-2">
+                <AlertTriangle className={`w-4 h-4 ${confirmDialog.danger ? 'text-rose-400' : 'text-amber-400'}`} />
+                <span>{confirmDialog.title}</span>
+              </h4>
+              <button
+                type="button"
+                onClick={() => setConfirmDialog(null)}
+                className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                aria-label="Close confirmation dialog"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 text-xs text-slate-300 leading-relaxed">
+              {confirmDialog.message}
+            </div>
+            <div className="p-4 px-5 bg-slate-950 border-t border-slate-800 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDialog(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = confirmDialog.onConfirm;
+                  setConfirmDialog(null);
+                  action();
+                }}
+                className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-colors shadow-md ${
+                  confirmDialog.danger
+                    ? 'bg-rose-500 hover:bg-rose-400 text-white'
+                    : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                }`}
+              >
+                {confirmDialog.confirmLabel || 'Confirm'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

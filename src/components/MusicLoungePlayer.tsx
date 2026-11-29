@@ -8,17 +8,13 @@ import {
   Repeat,
   Volume2,
   VolumeX,
-  Music,
   Headphones,
   Search,
-  Sparkles,
   ShieldCheck,
   Disc,
   Radio,
-  Flame,
-  Zap,
 } from 'lucide-react';
-import { bgMusicEngine, MUSIC_TRACKS, TrackInfo, MusicCategory } from '../utils/audioMusic';
+import { bgMusicEngine, MUSIC_TRACKS, MusicCategory } from '../utils/audioMusic';
 
 export const MusicLoungePlayer: React.FC = () => {
   const [, setTick] = useState(0);

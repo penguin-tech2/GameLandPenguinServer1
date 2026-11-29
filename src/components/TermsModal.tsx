@@ -10,13 +10,9 @@ import {
   Cookie,
   Baby,
   Mail,
-  FileText,
   CheckCircle2,
   Scale,
   Gavel,
-  HeartHandshake,
-  Ban,
-  Clock,
   Code2,
   Building,
   ExternalLink

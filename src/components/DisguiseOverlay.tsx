@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Share2, Printer, Undo, Redo, ZoomIn, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, X, Lock } from 'lucide-react';
+import { FileText, Share2, Printer, Undo, Redo, ZoomIn, AlignLeft, AlignCenter, AlignRight, X, Lock } from 'lucide-react';
 
 interface DisguiseOverlayProps {
   onExit: () => void;

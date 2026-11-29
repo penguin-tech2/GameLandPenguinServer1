@@ -7,11 +7,9 @@ import {
   getAllGames,
   getFavoriteIds,
   toggleFavoriteId,
-  getRecentlyPlayedIds,
   addRecentlyPlayedId,
   incrementPlayCount,
   getSiteAnnouncement,
-  addContactSubmission,
 } from './data/gamesData';
 import { trackGamePlay } from './utils/analytics';
 import { Header } from './components/Header';
@@ -71,7 +69,6 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [games, setGames] = useState<Game[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
-  const [recentIds, setRecentIds] = useState<string[]>([]);
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isSuggestModalOpen, setIsSuggestModalOpen] = useState(false);
@@ -137,7 +134,6 @@ export default function App() {
     const loadedGames = getAllGames();
     setGames(loadedGames);
     setFavoriteIds(getFavoriteIds());
-    setRecentIds(getRecentlyPlayedIds());
     setAnnouncement(getSiteAnnouncement());
 
     // Apply custom tab title & favicon mask on mount
@@ -174,7 +170,7 @@ export default function App() {
       }
     };
 
-    // Real-time Cloud Run Coins & VIP listeners
+    // Real-time Server Coins & VIP listeners
     const handleSessionCoinsUpdated = () => {
       const updatedUser = getCurrentSessionUser();
       if (updatedUser) {
@@ -196,7 +192,7 @@ export default function App() {
         earned: e.detail?.amount || 50,
         total: updatedUser?.points || 0,
         multiplier: 1,
-        title: e.detail?.note ? `Cloud Run Bonus: ${e.detail.note}` : 'Cloud Run Mass Airdrop Bonus!',
+        title: e.detail?.note ? `Server Bonus: ${e.detail.note}` : 'GameLand Mass Airdrop Bonus!',
       });
     };
 
@@ -298,7 +294,6 @@ export default function App() {
       prevGames.map((g) => (g.id === game.id ? { ...g, playCount: updatedCount } : g))
     );
     addRecentlyPlayedId(game.id);
-    setRecentIds(getRecentlyPlayedIds());
 
     // Award Points for playing game!
     const ptsResult = awardGamePoints(currentUser?.username, 1);

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Mail, User, Send, Check, Copy, MessageSquare, ExternalLink, Sparkles } from 'lucide-react';
 import { addContactSubmission } from '../data/gamesData';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -19,10 +20,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onO
   const contactEmail = 'ishaany83@gmail.com';
   const contactName = 'Ishaan Yadav';
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(contactEmail);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyEmail = async () => {
+    const ok = await copyTextSafely(contactEmail);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleSendMessage = (e: React.FormEvent) => {
@@ -37,11 +40,16 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onO
       message: message,
     });
 
-    // Create mailto link for seamless direct sending
+    // Trigger mailto link without window.open so iframe sandboxes don't block it
     const mailtoUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(subject || 'GameLand Inquiry')}&body=${encodeURIComponent(message)}`;
-    window.open(mailtoUrl, '_blank');
+    const link = document.createElement('a');
+    link.href = mailtoUrl;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
-    setSentStatus('Message sent & logged into admin contact sheet!');
+    setSentStatus('Message saved to admin contact sheet and ready in your email client!');
     setTimeout(() => {
       setSentStatus(null);
       setSubject('');
